@@ -15,6 +15,8 @@ def create_app():
   db.init_app(app)
   migrate.init_app(app, db)
   jwt.init_app(app)
+  
+  from app import models
 
   # Allow requests from our React development server
   CORS(app, resources={
