@@ -59,6 +59,13 @@ class Book(db.Model):
     'User',
     back_populates='books'
   )
+  
+  sections = db.relationship(
+    'Section',
+    back_populates='book',
+    cascade='all, delete-orphan',
+    order_by='Section.position'
+  )
 
   def __repr__(self):
     return f'<Book {self.title}>'
