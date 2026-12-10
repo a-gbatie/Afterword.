@@ -3,6 +3,8 @@ from flask_cors import CORS
 
 from app.config import Config
 from app.extensions import db, migrate, jwt
+from app import models
+from app.routes.auth import auth_bp
 
 
 def create_app():
@@ -16,7 +18,7 @@ def create_app():
   migrate.init_app(app, db)
   jwt.init_app(app)
   
-  from app import models
+  app.register_blueprint(auth_bp)
 
   # Allow requests from our React development server
   CORS(app, resources={
