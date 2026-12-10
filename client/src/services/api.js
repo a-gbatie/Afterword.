@@ -19,3 +19,22 @@ export async function registerUser(userData) {
 
   return data;
 }
+
+export async function loginUser(credentials) {
+  const res = await fetch (`${API_BASE_URL}/auth/login`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(credentials),
+  });
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || 'Unable to log in. Please try again.'
+    );
+  }
+  return data;
+}
