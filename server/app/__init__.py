@@ -7,32 +7,28 @@ from app import models
 from app.routes.auth import auth_bp
 
 
-def create_app():
+def create_app(config_overrides=None):
   app = Flask(__name__)
 
   # Load application configuration
   app.config.from_object(Config)
+  
+  if config_overrides:
+    app.config.update(config_overrides)
 
   # Connect our extensions to Flask
   db.init_app(app)
   migrate.init_app(app, db)
   jwt.init_app(app)
-  
+
   app.register_blueprint(auth_bp)
 
   # Allow requests from our React development server
-  CORS(app, resources={
-    r'/api/*': {
-      'origins': ['http://localhost:5173']
-    }
-  })
+  CORS(app, resources={r"/api/*": {'origins': ['http://localhost:5173']}})
 
   # Simple endpoint to confirm our API is running
   @app.get('/api/health')
   def health_check():
-    return jsonify({
-      'status': 'ok',
-      'message': 'Afterword API is running'
-    }), 200
+    return jsonify({'status': 'ok', 'message': 'Afterword API is running'}), 200
 
   return app
