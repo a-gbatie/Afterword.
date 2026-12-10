@@ -62,3 +62,35 @@ def create_book():
     'message': 'Book added successfully.',
     'book': serialize_book(book)
   }), 201
+  
+@books_bp.get('')
+@jwt_required()
+def get_books():
+  user_id = int(get_jwt_identity())
+  
+  books = db.session.execute(
+    db.select(Book).where(Book.user_id == user_id).order_by(Book.created_at.desc(), Book.id.desc())
+  ).scalars().all()
+  
+  return jsonify({
+    'books': [serialize_book(book) for book in books],
+    'count': len(books),
+  }), 200
+  
+@books_bp.get('/<int:book_id>')
+@jwt_required()
+def get_book(book_id):
+  user_id = int(get_jwt_indentity())
+  
+  book = db.session.execute(
+    db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
+  ).scalar_one_or_none()
+  
+  if book is None:
+    return jsonify({
+      'error': 'Book not found.'
+    }), 404
+
+  return jsonify({
+    'book': serialize_book(book)
+  }), 200
