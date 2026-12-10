@@ -4,7 +4,7 @@ from marshmallow import ValidationError
 
 from app.extensions import db
 from app.models import Book
-from app.schemas.book import BookSchema
+from app.schemas.book import BookSchema, serialize_book
 
 
 books_bp = Blueprint(
@@ -60,10 +60,5 @@ def create_book():
 
   return jsonify({
     'message': 'Book added successfully.',
-    'book': {
-      'id': book.id,
-      'title': book.title,
-      'author': book.author,
-      'reading_status': book.reading_status,
-    }
-}), 201
+    'book': serialize_book(book)
+  }), 201

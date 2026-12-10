@@ -36,3 +36,21 @@ class BookSchema(Schema):
 
   date_finished = fields.Date(allow_none=True)
   
+def serialize_book(book):
+  return {
+    'id': book.id,
+    'title': book.title,
+    'author': book.author,
+    'genre': book.genre,
+    'cover_url': book.cover_url,
+    'spine_color': book.spine_color,
+    'rating': book.rating,
+    'reading_status': book.reading_status,
+    'date_finished': (
+      book.date_finished.isoformat()
+      if book.date_finished
+      else None
+    ),
+    'created_at': book.created_at.isoformat(),
+    'updated_at': book.updated_at.isoformat(),
+  }
