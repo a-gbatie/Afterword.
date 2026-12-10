@@ -5,7 +5,7 @@ from sqlalchemy.exc import IntegrityError
 from app.extensions import db
 from app.models import User
 from app.schemas.auth import RegisterSchema, LoginSchema
-from flask_jwt_extended import create_access_token
+from flask_jwt_extended import create_access_token, jwt_required, get_jwt_identity
 
 
 auth_bp = Blueprint('auth', __name__, url_prefix='/api/auth')
@@ -117,3 +117,22 @@ def login():
     }
   }), 200
   
+@auth_bp.get('/me')
+@jwt_required()
+def get_current_user():
+  user_id = int(get_jwt_identity())
+  
+  user = db.session.get(User, user_id)
+  
+  if user is None:
+    return jsonify({
+      'error': 'User not found.'
+    }), 404
+    
+  return jsonify({
+    'user': {
+      'id': user.id,
+      'username': user.username,
+      'email': user.email
+    }
+  }), 200
