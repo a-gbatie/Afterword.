@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
-import { loginUser } from '../services/api';
+import { useAuth } from '../hooks/useAuth';
 import '../styles/auth.css';
 
 function Login() {
   const navigate = useNavigate();
+  const { login } = useAuth();
 
   const [formData, setFormData] = useState({
     email: '',
@@ -31,10 +32,7 @@ function Login() {
     setLoading(true);
 
     try {
-      const data = await loginUser(formData);
-
-      sessionStorage.setItem('access_token', data.access_token);
-
+      await login(formData);
       navigate('/library', { replace: true });
     } catch (err) {
       setError(err.message);
