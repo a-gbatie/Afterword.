@@ -5,6 +5,7 @@ from app.config import Config
 from app.extensions import db, migrate, jwt
 from app import models
 from app.routes.auth import auth_bp
+from app.routes.books import books_bp
 
 
 def create_app(config_overrides=None):
@@ -22,6 +23,7 @@ def create_app(config_overrides=None):
   jwt.init_app(app)
 
   app.register_blueprint(auth_bp)
+  app.register_blueprint(books_bp)
 
   # Allow requests from our React development server
   CORS(app, resources={r"/api/*": {'origins': ['http://localhost:5173']}})
