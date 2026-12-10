@@ -35,9 +35,7 @@ export async function loginUser(credentials) {
   return data;
 }
 
-export async function getCurrentUser() {
-  const token = localStorage.getItem("token");
-
+export async function getCurrentUser(token) {
   const res = await fetch(`${API_BASE_URL}/auth/me`, {
     headers: {
       Authorization: `Bearer ${token}`,
