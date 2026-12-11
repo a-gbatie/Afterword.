@@ -1,7 +1,9 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 
 import { registerUser } from "../services/api";
+import { useAuth } from "../hooks/useAuth";
+
 import AuthLayout from "../components/AuthLayout";
 
 import "../styles/auth.css";
@@ -13,8 +15,10 @@ function Register() {
     password: "",
   });
 
+  const navigate = useNavigate();
+  const { login } = useAuth();
+
   const [error, setError] = useState("");
-  const [success, setSuccess] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
@@ -30,19 +34,21 @@ function Register() {
     e.preventDefault();
 
     setError("");
-    setSuccess("");
     setLoading(true);
 
     try {
-      await registerUser(formData);
-
-      setSuccess("Account created! You can log in now.");
-
-      setFormData({
-        username: "",
-        email: "",
-        password: "",
+      await registerUser({
+        username: formData.username.trim(),
+        email: formData.email.trim(),
+        password: formData.password,
       });
+
+      await login({
+        email: formData.email.trim(),
+        password: formData.password,
+      });
+
+      navigate("/library", { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -101,19 +107,13 @@ function Register() {
             </p>
           )}
 
-          {success && (
-            <p className="auth-success" role="status">
-              {success}
-            </p>
-          )}
-
           <button type="submit" className="auth-submit" disabled={loading}>
             {loading ? "Creating new account..." : "Create Account"}
           </button>
         </form>
 
         <p className="auth-footer">
-          Already have an account?{' '} <Link to="/login">Log in</Link>
+          Already have an account? <Link to="/login">Log in</Link>
         </p>
       </section>
     </AuthLayout>
