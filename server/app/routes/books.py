@@ -6,165 +6,165 @@ from app.extensions import db
 from app.models import Book
 from app.schemas.book import BookSchema, serialize_book
 
-
-books_bp = Blueprint(
-  'books',
-  __name__,
-  url_prefix='/api/books'
-)
+books_bp = Blueprint("books", __name__, url_prefix="/api/books")
 
 book_schema = BookSchema()
 
 
-@books_bp.post('')
+@books_bp.post("")
 @jwt_required()
 def create_book():
-  data = request.get_json(silent=True)
+    data = request.get_json(silent=True)
 
-  if not isinstance(data, dict):
-    return jsonify({
-      'error': 'A JSON object is required.'
-    }), 400
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required."}), 400
 
-  try:
-    validated = book_schema.load(data)
-  except ValidationError as err:
-    return jsonify({
-      'error': 'Validation failed.',
-      'details': err.messages
-    }), 400
+    try:
+        validated = book_schema.load(data)
+    except ValidationError as err:
+        return jsonify({"error": "Validation failed.", "details": err.messages}), 400
 
-  title = validated['title'].strip()
+    title = validated["title"].strip()
 
-  if not title:
-    return jsonify({
-      'error': 'Book title cannot be blank.'
-    }), 400
+    if not title:
+        return jsonify({"error": "Book title cannot be blank."}), 400
 
-  user_id = int(get_jwt_identity())
+    user_id = int(get_jwt_identity())
 
-  book = Book(
-    user_id=user_id,
-    title=title,
-    author=validated.get('author'),
-    genre=validated.get('genre'),
-    cover_url=validated.get('cover_url'),
-    spine_color=validated.get('spine_color'),
-    rating=validated.get('rating'),
-    reading_status=validated.get('reading_status', 'tbr'),
-    date_finished=validated.get('date_finished'),
-  )
+    book = Book(
+        user_id=user_id,
+        title=title,
+        author=validated.get("author"),
+        genre=validated.get("genre"),
+        cover_url=validated.get("cover_url"),
+        spine_color=validated.get("spine_color"),
+        rating=validated.get("rating"),
+        reading_status=validated.get("reading_status", "tbr"),
+        date_finished=validated.get("date_finished"),
+    )
 
-  db.session.add(book)
-  db.session.commit()
+    db.session.add(book)
+    db.session.commit()
 
-  return jsonify({
-    'message': 'Book added successfully.',
-    'book': serialize_book(book)
-  }), 201
-  
-@books_bp.get('')
+    return (
+        jsonify({"message": "Book added successfully.", "book": serialize_book(book)}),
+        201,
+    )
+
+
+@books_bp.get("")
 @jwt_required()
-def get_books():
-  user_id = int(get_jwt_identity())
-  
-  books = db.session.execute(
-    db.select(Book).where(Book.user_id == user_id).order_by(Book.created_at.desc(), Book.id.desc())
-  ).scalars().all()
-  
-  return jsonify({
-    'books': [serialize_book(book) for book in books],
-    'count': len(books),
-  }), 200
-  
-@books_bp.get('/<int:book_id>')
+def list_books():
+    user_id = int(get_jwt_identity())
+
+    page = request.args.get("page", default=1, type=int)
+    per_page = request.args.get("per_page", default=10, type=int)
+
+    if page < 1 or per_page < 1 or per_page > 50:
+        return jsonify({"error": "Invalid pagination parameters."}), 400
+
+    statement = db.select(Book).where(Book.user_id == user_id).order_by(Book.id.desc())
+
+    result = db.paginate(
+        statement,
+        page=page,
+        per_page=per_page,
+        error_out=False,
+    )
+
+    return (
+        jsonify(
+            {
+                "books": [serialize_book(book) for book in result.items],
+                "pagination": {
+                    "page": result.page,
+                    "per_page": result.per_page,
+                    "total": result.total,
+                    "pages": result.pages,
+                    "has_next": result.has_next,
+                    "has_prev": result.has_prev,
+                },
+            }
+        ),
+        200,
+    )
+
+
+@books_bp.get("/<int:book_id>")
 @jwt_required()
 def get_book(book_id):
-  user_id = int(get_jwt_identity())
-  
-  book = db.session.execute(
-    db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
-  ).scalar_one_or_none()
-  
-  if book is None:
-    return jsonify({
-      'error': 'Book not found.'
-    }), 404
+    user_id = int(get_jwt_identity())
 
-  return jsonify({
-    'book': serialize_book(book)
-  }), 200
-  
-@books_bp.patch('/<int:book_id>')
+    book = db.session.execute(
+        db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
+    ).scalar_one_or_none()
+
+    if book is None:
+        return jsonify({"error": "Book not found."}), 404
+
+    return jsonify({"book": serialize_book(book)}), 200
+
+
+@books_bp.patch("/<int:book_id>")
 @jwt_required()
 def update_book(book_id):
-  user_id = int(get_jwt_identity())
-  
-  book = db.session.execute(
-    db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
-  ).scalar_one_or_none()
-  
-  if book is None:
-    return jsonify({
-      'error': 'Book not found.'
-    }), 404
-    
-  data = request.get_json(silent=True)
-  
-  if not isinstance(data, dict):
-    return jsonify({
-      'error': 'A JSON object is required.'
-    }), 400
-    
-  if not data:
-    return jsonify({
-      'error': 'No changes were provided.'
-    }), 400
-    
-  try:
-    validated = book_schema.load(data, partial=True)
-  except ValidationError as err:
-    return jsonify({
-      'error': 'Validation failed.',
-      'details': err.messages
-    }), 400
-  
-  for field, value in validated.items():
-    if field not in data:
-      continue
+    user_id = int(get_jwt_identity())
 
-    if field == 'title':
-      value = value.strip()
-      
-      if not value:
-        return jsonify({
-          'error': 'Book title cannot be blank.'
-        }), 400
-    
-    setattr(book, field, value)
-  
-  db.session.commit()
-  
-  return jsonify({
-    'message': 'Book updated successfully.',
-    'book': serialize_book(book)
-  }), 200
+    book = db.session.execute(
+        db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
+    ).scalar_one_or_none()
 
-@books_bp.delete('/<int:book_id>')
+    if book is None:
+        return jsonify({"error": "Book not found."}), 404
+
+    data = request.get_json(silent=True)
+
+    if not isinstance(data, dict):
+        return jsonify({"error": "A JSON object is required."}), 400
+
+    if not data:
+        return jsonify({"error": "No changes were provided."}), 400
+
+    try:
+        validated = book_schema.load(data, partial=True)
+    except ValidationError as err:
+        return jsonify({"error": "Validation failed.", "details": err.messages}), 400
+
+    for field, value in validated.items():
+        if field not in data:
+            continue
+
+        if field == "title":
+            value = value.strip()
+
+            if not value:
+                return jsonify({"error": "Book title cannot be blank."}), 400
+
+        setattr(book, field, value)
+
+    db.session.commit()
+
+    return (
+        jsonify(
+            {"message": "Book updated successfully.", "book": serialize_book(book)}
+        ),
+        200,
+    )
+
+
+@books_bp.delete("/<int:book_id>")
 @jwt_required()
 def delete_book(book_id):
-  user_id = int(get_jwt_identity())
+    user_id = int(get_jwt_identity())
 
-  book = db.session.execute(
-    db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
-  ).scalar_one_or_none()
+    book = db.session.execute(
+        db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
+    ).scalar_one_or_none()
 
-  if book is None:
-    return jsonify({
-      'error': 'Book not found.'
-    }), 404
+    if book is None:
+        return jsonify({"error": "Book not found."}), 404
 
-  db.session.delete(book)
-  db.session.commit()
+    db.session.delete(book)
+    db.session.commit()
 
-  return '', 204
+    return "", 204
