@@ -49,3 +49,27 @@ export async function getCurrentUser(token) {
   const data = await res.json();
   return data.user;
 }
+
+export async function getBooks() {
+  const token = sessionStorage.getItem('access_token');
+
+  if (!token) {
+    throw new Error('Please log in to view your library.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}/books`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || data.msg || 'Unable to load your books.'
+    );
+  }
+
+  return data.books;
+}

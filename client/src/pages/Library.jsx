@@ -1,9 +1,46 @@
+import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
+
 import { useAuth } from '../hooks/useAuth';
+import { getBooks } from '../services/api';
+
+import '../styles/library.css';
 
 function Library() {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+
+  const [books, setBooks] = useState([]);
+  const [loadingBooks, setLoadingBooks] = useState(true);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadBooks() {
+      try {
+        const data = await getBooks();
+
+        if (active) {
+          setBooks(data);
+        }
+      } catch (err) {
+        if (active) {
+          setError(err.message);
+        }
+      } finally {
+        if (active) {
+          setLoadingBooks(false);
+        }
+      }
+    }
+
+    loadBooks();
+
+    return () => {
+      active = false;
+    };
+  }, []);
 
   function handleLogout() {
     logout();
@@ -11,13 +48,45 @@ function Library() {
   }
 
   return (
-    <main style={{ padding: '40px' }}>
-      <h1>Welcome to Afterword, {user.username}!</h1>
-      <p>Your personal library is coming next.</p>
+    <main className='library-page'>
+      <header>
+        <h1>Afterword.</h1>
 
-      <button type="button" onClick={handleLogout}>
-        Log Out
-      </button>
+        <p>Welcome back, {user.username}.</p>
+
+        <button type="button" onClick={handleLogout}>
+          Log Out
+        </button>
+      </header>
+
+      <section>
+        <h2>My Library</h2>
+        <p>Your personal collection of stories.</p>
+
+        {loadingBooks && (
+          <p role='status'>Loading your books...</p>
+        )}
+
+        {error && (
+          <p role='alert'>{error}</p>
+        )}
+
+        {!loadingBooks && !error && books.length > 0 && (
+          <div className='book-grid'>
+            {books.map((book) => (
+              <article key={book.id} className='book-card'>
+                <h3>{book.title}</h3>
+                <p>{book.author || 'Unknown author'}</p>
+                <p>Status: {book.reading_status}</p>
+
+                {book.rating && (
+                  <p>Rating: {book.rating}/5</p>
+                )}
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
     </main>
   );
 }

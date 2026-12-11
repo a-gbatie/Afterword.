@@ -1,0 +1,53 @@
+.library-page {
+  min-height: 100vh;
+  padding: 40px;
+  background-color: #f6f2e9;
+  color: #39372f;
+}
+
+.library-page header {
+  margin-bottom: 48px;
+}
+
+.library-page h1,
+.library-page h2,
+.book-card h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.library-page h1 {
+  font-size: 40px;
+}
+
+.library-page h2 {
+  font-size: 32px;
+}
+
+.book-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 20px;
+  margin-top: 32px;
+}
+
+.book-card {
+  padding: 24px;
+  background: #fff;
+  border: 1px solid #ded7cb;
+  border-radius: 12px;
+}
+
+.book-card h3 {
+  font-size: 26px;
+  margin: 0 0 8px;
+}
+
+.book-card p {
+  color: #847666;
+}
+
+@media (max-width: 600px) {
+  .library-page {
+    padding: 24px 16px;
+  }
+}
