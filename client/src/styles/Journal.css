@@ -83,6 +83,15 @@
   margin-top: 16px;
 }
 
+.journal-section-actions {
+  flex-wrap: wrap;
+}
+
+.journal-section-actions button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
 @media (max-width: 600px) {
   .journal-page {
     padding: 24px 16px;

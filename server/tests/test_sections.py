@@ -135,4 +135,60 @@ def test_user_cannot_access_another_users_sections(client):
     response.get_json()['sections'][0]['body']
     == 'My first reflection.'
   )
-  
+
+def test_reorder_sections(client):
+  headers = create_reader(
+    client, 'reader1', 'reader1@example.com'
+  )
+  book_id = create_test_book(client, headers)
+
+  first_id = create_test_section(client, headers, book_id)
+
+  second_response = client.post(
+    f'/api/books/{book_id}/sections',
+    headers=headers,
+    json={'title': 'Final Thoughts', 'body': ''}
+  )
+  second_id = second_response.get_json()['section']['id']
+
+  response = client.put(
+    f'/api/books/{book_id}/sections/reorder',
+    headers=headers,
+    json={'section_ids': [second_id, first_id]}
+  )
+
+  assert response.status_code == 200
+
+  sections = response.get_json()['sections']
+
+  assert [section['id'] for section in sections] == [
+    second_id, first_id
+  ]
+  assert [section['position'] for section in sections] == [0, 1]
+
+  # Confirm the order persists in the database.
+  reloaded = client.get(
+    f'/api/books/{book_id}/sections',
+    headers=headers
+  )
+
+  assert [
+    section['id']
+    for section in reloaded.get_json()['sections']
+  ] == [second_id, first_id]
+
+
+def test_reorder_rejects_missing_sections(client):
+  headers = create_reader(
+    client, 'reader1', 'reader1@example.com'
+  )
+  book_id = create_test_book(client, headers)
+  create_test_section(client, headers, book_id)
+
+  response = client.put(
+    f'/api/books/{book_id}/sections/reorder',
+    headers=headers,
+    json={'section_ids': []}
+  )
+
+  assert response.status_code == 400

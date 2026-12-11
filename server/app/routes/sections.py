@@ -178,3 +178,54 @@ def delete_section(book_id, section_id):
   db.session.commit()
 
   return '', 204
+
+@sections_bp.put('/reorder')
+@jwt_required()
+def reorder_sections(book_id):
+  book = get_owned_book(book_id)
+
+  if book is None:
+    return jsonify({'error': 'Book not found.'}), 404
+
+  data = request.get_json(silent=True)
+
+  if not isinstance(data, dict):
+    return jsonify({'error': 'A JSON object is required.'}), 400
+
+  section_ids = data.get('section_ids')
+
+  if (
+    not isinstance(section_ids, list)
+    or any(type(section_id) is not int for section_id in section_ids)
+    or len(section_ids) != len(set(section_ids))
+  ):
+    return jsonify({
+      'error': 'Provide a list of unique section IDs.'
+    }), 400
+
+  sections = db.session.execute(db.select(Section).where(Section.book_id == book.id)
+  ).scalars().all()
+
+  sections_by_id = {section.id: section for section in sections}
+
+  if set(section_ids) != set(sections_by_id):
+    return jsonify({
+      'error': 'Section IDs must match all sections in this book.'
+    }), 400
+
+  for position, section_id in enumerate(section_ids):
+    sections_by_id[section_id].position = position
+
+  db.session.commit()
+
+  ordered_sections = [
+    serialize_section(sections_by_id[section_id])
+    for section_id in section_ids
+  ]
+
+  return jsonify({
+    'message': 'Journal sections reordered.',
+    'sections': ordered_sections,
+  }), 200
+  
+  

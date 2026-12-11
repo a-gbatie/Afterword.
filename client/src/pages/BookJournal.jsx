@@ -7,6 +7,7 @@ import {
   createSection,
   updateSection,
   deleteSection,
+  reorderSections
 } from '../services/api';
 
 import '../styles/Journal.css';
@@ -25,6 +26,7 @@ function BookJournal() {
   const [editTitle, setEditTitle] = useState('');
   const [editBody, setEditBody] = useState('');
   const [updating, setUpdating] = useState(false);
+  const [reordering, setReordering] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -147,6 +149,41 @@ function BookJournal() {
     }
   }
 
+  async function handleMoveSection(index, direction) {
+    const newIndex = index + direction;
+
+    if (
+      reordering ||
+      newIndex < 0 ||
+      newIndex >= sections.length
+    ) {
+      return;
+    }
+
+    const reordered = [...sections];
+
+    [reordered[index], reordered[newIndex]] = [
+      reordered[newIndex],
+      reordered[index],
+    ];
+
+    setReordering(true);
+    setError('');
+
+    try {
+      const savedSections = await reorderSections(
+        bookId,
+        reordered.map((section) => section.id)
+      );
+
+      setSections(savedSections);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setReordering(false);
+    }
+  }
+
   if (loading) {
     return (
       <main>
@@ -176,7 +213,7 @@ function BookJournal() {
               <p>Your journal is empty. Create your first section.</p>
             )}
 
-            {sections.map((section) => (
+            {sections.map((section, index) => (
               <article key={section.id} className='journal-section'>
                 {editingId === section.id ? (
                   <div className='journal-edit-form'>
@@ -224,6 +261,23 @@ function BookJournal() {
                     <p>{section.body || 'No reflections yet.'}</p>
 
                     <div className='journal-section-actions'>
+                      <button
+                        type="button"
+                        onClick={() => handleMoveSection(index, -1)}
+                        disabled={reordering || index === 0}
+                        aria-label={`Move ${section.title} up`}
+                      >
+                        ↑ Move Up
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => handleMoveSection(index, 1)}
+                        disabled={reordering || index === sections.length - 1}
+                        aria-label={`Move ${section.title} down`}
+                      >
+                        ↓ Move Down
+                      </button>
                       <button
                         type='button'
                         onClick={() => startEditing(section)}

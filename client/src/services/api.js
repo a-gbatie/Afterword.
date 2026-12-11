@@ -247,3 +247,29 @@ export async function deleteSection(bookId, sectionId) {
     throw new Error(data.error || data.msg || 'Unable to delete section.');
   }
 }
+
+export async function reorderSections(bookId, sectionIds) {
+  const token = sessionStorage.getItem('access_token');
+
+  const res = await fetch(
+    `${API_BASE_URL}/books/${bookId}/sections/reorder`,
+    {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify({ section_ids: sectionIds }),
+    }
+  );
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || data.msg || 'Unable to reorder sections.'
+    );
+  }
+
+  return data.sections;
+}
