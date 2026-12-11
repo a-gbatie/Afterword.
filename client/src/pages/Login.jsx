@@ -1,19 +1,20 @@
-import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 
-import { useAuth } from '../hooks/useAuth';
-import '../styles/auth.css';
+import { useAuth } from "../hooks/useAuth";
+import AuthLayout from "../components/AuthLayout";
+import "../styles/auth.css";
 
 function Login() {
   const navigate = useNavigate();
   const { login } = useAuth();
 
   const [formData, setFormData] = useState({
-    email: '',
-    password: '',
+    email: "",
+    password: "",
   });
 
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
   function handleChange(e) {
@@ -28,12 +29,12 @@ function Login() {
   async function handleSubmit(e) {
     e.preventDefault();
 
-    setError('');
+    setError("");
     setLoading(true);
 
     try {
       await login(formData);
-      navigate('/library', { replace: true });
+      navigate("/library", { replace: true });
     } catch (err) {
       setError(err.message);
     } finally {
@@ -42,52 +43,52 @@ function Login() {
   }
 
   return (
-    <main className='auth-page'>
-      <section className='auth-card'>
-        <h1 className='auth-logo'>Afterword.</h1>
-
+    <AuthLayout>
+      <section className="auth-form-section">
         <h2>Welcome Back</h2>
-        <p>Your reading sanctuary awaits.</p>
+        <p className="auth-description">
+          Log in to your Afterword account.
+        </p>
 
-        <form onSubmit={handleSubmit}>
-          <label htmlFor='email'>Email Address:</label>
+        <form onSubmit={handleSubmit} className="auth-form">
+          <label htmlFor="email">Email Address:</label>
           <input
-            id='email'
-            name='email'
-            type='email'
+            id="email"
+            name="email"
+            type="email"
             value={formData.email}
             onChange={handleChange}
-            autoComplete='email'
+            autoComplete="email"
             required
           />
 
-          <label htmlFor='password'>Password:</label>
+          <label htmlFor="password">Password:</label>
           <input
-            id='password'
-            name='password'
-            type='password'
+            id="password"
+            name="password"
+            type="password"
             value={formData.password}
             onChange={handleChange}
-            autoComplete='current-password'
+            autoComplete="current-password"
             required
           />
 
           {error && (
-            <p className='auth-error' role='alert'>
+            <p className="auth-error" role="alert">
               {error}
             </p>
           )}
 
-          <button type='submit' disabled={loading}>
-            {loading ? 'Logging in...' : 'Log In'}
+          <button type="submit" className="auth-submit" disabled={loading}>
+            {loading ? "Logging in..." : "Log In"}
           </button>
         </form>
 
-        <p className='auth-footer'>
-          New to Afterword.? <Link to='/register'>Create new account</Link>
+        <p className="auth-footer">
+          Don't have an account?{' '} <Link to="/register">Create one</Link>
         </p>
       </section>
-    </main>
+    </AuthLayout>
   );
 }
 
