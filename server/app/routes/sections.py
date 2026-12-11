@@ -103,3 +103,78 @@ def create_section(book_id):
     'section': serialize_section(section)
   }), 201
 
+@sections_bp.patch('/<int:section_id>')
+@jwt_required()
+def update_section(book_id, section_id):
+  book = get_owned_book(book_id)
+
+  if book is None:
+    return jsonify({'error': 'Book not found.'}), 404
+
+  section = db.session.execute(db.select(Section).where(Section.id == section_id,Section.book_id == book.id)
+  ).scalar_one_or_none()
+
+  if section is None:
+    return jsonify({'error': 'Section not found.'}), 404
+
+  data = request.get_json(silent=True)
+
+  if not isinstance(data, dict) or not data:
+    return jsonify({
+      'error': 'A non-empty JSON object is required.'
+    }), 400
+
+  # Position changes will use a dedicated reorder endpoint.
+  allowed_fields = {'title', 'body'}
+
+  if not set(data).issubset(allowed_fields):
+    return jsonify({
+      'error': 'Only title and body can be edited here.'
+    }), 400
+
+  try:
+    validated = section_schema.load(data, partial=True)
+  except ValidationError as err:
+    return jsonify({
+      'error': 'Validation failed.',
+      'details': err.messages
+    }), 400
+
+  if 'title' in validated:
+    title = validated['title'].strip()
+
+    if not title:
+      return jsonify({
+        'error': 'Section title cannot be blank.'
+      }), 400
+
+    section.title = title
+
+  if 'body' in validated:
+    section.body = validated['body']
+
+  db.session.commit()
+
+  return jsonify({
+    'message': 'Journal section updated.',
+    'section': serialize_section(section)
+  }), 200
+  
+@sections_bp.delete('/<int:section_id>')
+@jwt_required()
+def delete_section(book_id, section_id):
+  book = get_owned_book(book_id)
+
+  if book is None:
+    return jsonify({'error': 'Book not found.'}), 404
+
+  section = db.session.execute(db.select(Section).where(Section.id == section_id, Section.book_id == book.id)
+  ).scalar_one_or_none()
+
+  if section is None:
+    return jsonify({'error': 'Section not found.'}), 404
+
+  db.session.delete(section)
+  db.session.commit()
+
+  return '', 204
