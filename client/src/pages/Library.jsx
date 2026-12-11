@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
 import { getBooks } from '../services/api';
@@ -62,6 +62,10 @@ function Library() {
       <section>
         <h2>My Library</h2>
         <p>Your personal collection of stories.</p>
+
+        <Link to='/books/new' className='add-book-link'>
+          + Add a Book
+        </Link>
 
         {loadingBooks && (
           <p role='status'>Loading your books...</p>

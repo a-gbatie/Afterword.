@@ -46,6 +46,16 @@
   color: #847666;
 }
 
+.add-book-link {
+  display: inline-block;
+  margin-top: 12px;
+  padding: 12px 20px;
+  border-radius: 8px;
+  background: #97644d;
+  color: white;
+  text-decoration: none;
+}
+
 @media (max-width: 600px) {
   .library-page {
     padding: 24px 16px;

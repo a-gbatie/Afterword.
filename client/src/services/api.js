@@ -73,3 +73,30 @@ export async function getBooks() {
 
   return data.books;
 }
+
+export async function createBook(bookData) {
+  const token = sessionStorage.getItem('access_token');
+
+  if (!token) {
+    throw new Error('Please log in to add a book.');
+  }
+
+  const response = await fetch(`${API_BASE_URL}/books`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(bookData),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(
+      data.error || data.msg || 'Unable to add your book.'
+    );
+  }
+
+  return data.book;
+}

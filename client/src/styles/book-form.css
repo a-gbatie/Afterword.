@@ -1,0 +1,100 @@
+.book-form-page {
+  min-height: 100vh;
+  padding: 48px 20px;
+  background: #f6f2e9;
+  color: #39372f;
+}
+
+.book-form-container {
+  max-width: 680px;
+  margin: 0 auto;
+}
+
+.book-form-header h1 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 44px;
+  margin-bottom: 8px;
+}
+
+.book-form-header p {
+  color: #847666;
+}
+
+.book-form-header a {
+  color: #97644d;
+}
+
+.book-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 32px;
+  padding: 32px;
+  background: white;
+  border: 1px solid #ded7cb;
+  border-radius: 16px;
+}
+
+.book-form label {
+  font-weight: 500;
+}
+
+.book-form input,
+.book-form select {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #ded7cb;
+  border-radius: 8px;
+  background: #fff;
+  color: #39372f;
+  font: inherit;
+}
+
+.book-form input[type='color'] {
+  width: 88px;
+  height: 48px;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.book-form-actions {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.book-form-actions button {
+  padding: 12px 24px;
+  border: 0;
+  border-radius: 8px;
+  background: #97644d;
+  color: white;
+  cursor: pointer;
+}
+
+.book-form-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.book-cancel-button {
+  color: #847666;
+  text-decoration: none;
+}
+
+.book-form-error {
+  color: #a12d2d;
+}
+
+@media (max-width: 600px) {
+  .book-form-page {
+    padding: 24px 16px;
+  }
+
+  .book-form {
+    padding: 20px;
+  }
+}
