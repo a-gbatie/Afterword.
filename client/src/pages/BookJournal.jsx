@@ -7,7 +7,7 @@ import {
   createSection,
   updateSection,
   deleteSection,
-  reorderSections
+  reorderSections,
 } from '../services/api';
 
 import '../styles/Journal.css';
@@ -152,11 +152,7 @@ function BookJournal() {
   async function handleMoveSection(index, direction) {
     const newIndex = index + direction;
 
-    if (
-      reordering ||
-      newIndex < 0 ||
-      newIndex >= sections.length
-    ) {
+    if (reordering || newIndex < 0 || newIndex >= sections.length) {
       return;
     }
 
@@ -173,7 +169,7 @@ function BookJournal() {
     try {
       const savedSections = await reorderSections(
         bookId,
-        reordered.map((section) => section.id)
+        reordered.map((section) => section.id),
       );
 
       setSections(savedSections);
@@ -186,31 +182,98 @@ function BookJournal() {
 
   if (loading) {
     return (
-      <main>
+      <main className='journal-page'>
         <p role='status'>Loading journal...</p>
+      </main>
+    );
+  }
+
+  if (!book) {
+    return (
+      <main className='journal-page'>
+        <p role='alert'>{error || 'Book not found.'}</p>
+        <Link to='/library'>← Back to Library</Link>
       </main>
     );
   }
 
   return (
     <main className='journal-page'>
-      <Link to='/library'>← Back to Library</Link>
+      <div className='journal-layout'>
+        {/* LEFT: BOOK DETAILS */}
+        <aside className='journal-sidebar'>
+          <Link className='journal-back' to='/library'>
+            ← Back to Library
+          </Link>
 
-      {book && (
-        <header>
+          <div className='journal-cover'>
+            {book.cover_url ? (
+              <img src={book.cover_url} alt={`Cover of ${book.title}`} />
+            ) : (
+              <div
+                className='journal-cover-placeholder'
+                style={{ backgroundColor: book.spine_color || '#97644D' }}
+              >
+                <span>{book.title}</span>
+              </div>
+            )}
+          </div>
+
+          <p className='journal-eyebrow'>YOUR BOOK</p>
           <h1>{book.title}</h1>
-          <p>{book.author || 'Unknown author'}</p>
-          <h2>My Reading Journal</h2>
-        </header>
-      )}
+          <p className='journal-author'>{book.author || 'Unknown author'}</p>
 
-      {error && <p role='alert'>{error}</p>}
+          <dl className='journal-metadata'>
+            <div>
+              <dt>Reading Status</dt>
+              <dd>{book.reading_status}</dd>
+            </div>
 
-      {book && (
-        <>
-          <section aria-label='Journal sections'>
+            <div>
+              <dt>Genre</dt>
+              <dd>{book.genre || 'Not specified'}</dd>
+            </div>
+
+            <div>
+              <dt>Rating</dt>
+              <dd>{book.rating ? `${book.rating} / 5` : 'Not rated'}</dd>
+            </div>
+
+            {book.date_finished && (
+              <div>
+                <dt>Date Finished</dt>
+                <dd>{book.date_finished}</dd>
+              </div>
+            )}
+          </dl>
+
+          <Link className='journal-edit-book' to={`/books/${book.id}/edit`}>
+            Edit Book Details
+          </Link>
+        </aside>
+
+        {/* RIGHT: WRITING AREA */}
+        <div className='journal-content'>
+          <header className='journal-heading'>
+            <div>
+              <h2>My Book Journal</h2>
+              <p>A private place for your thoughts.</p>
+            </div>
+
+            <span className='journal-private'>PRIVATE JOURNAL</span>
+          </header>
+
+          {error && (
+            <p className='journal-error' role='alert'>
+              {error}
+            </p>
+          )}
+
+          <section className='journal-sections' aria-label='Journal sections'>
             {sections.length === 0 && (
-              <p>Your journal is empty. Create your first section.</p>
+              <p className='journal-empty'>
+                Your journal is waiting for its first reflection.
+              </p>
             )}
 
             {sections.map((section, index) => (
@@ -232,7 +295,7 @@ function BookJournal() {
                     </label>
                     <textarea
                       id={`edit-body-${section.id}`}
-                      rows={6}
+                      rows={7}
                       value={editBody}
                       onChange={(e) => setEditBody(e.target.value)}
                     />
@@ -248,6 +311,7 @@ function BookJournal() {
 
                       <button
                         type='button'
+                        className='journal-secondary-button'
                         onClick={cancelEditing}
                         disabled={updating}
                       >
@@ -257,76 +321,87 @@ function BookJournal() {
                   </div>
                 ) : (
                   <>
-                    <h3>{section.title}</h3>
-                    <p>{section.body || 'No reflections yet.'}</p>
+                    <div className='journal-section-header'>
+                      <h3>{section.title}</h3>
 
-                    <div className='journal-section-actions'>
-                      <button
-                        type="button"
-                        onClick={() => handleMoveSection(index, -1)}
-                        disabled={reordering || index === 0}
-                        aria-label={`Move ${section.title} up`}
-                      >
-                        ↑ Move Up
-                      </button>
+                      <div className='journal-section-actions'>
+                        <button
+                          type='button'
+                          onClick={() => handleMoveSection(index, -1)}
+                          disabled={reordering || index === 0}
+                          aria-label={`Move ${section.title} up`}
+                        >
+                          ↑
+                        </button>
 
-                      <button
-                        type="button"
-                        onClick={() => handleMoveSection(index, 1)}
-                        disabled={reordering || index === sections.length - 1}
-                        aria-label={`Move ${section.title} down`}
-                      >
-                        ↓ Move Down
-                      </button>
-                      <button
-                        type='button'
-                        onClick={() => startEditing(section)}
-                      >
-                        Edit
-                      </button>
+                        <button
+                          type='button'
+                          onClick={() => handleMoveSection(index, 1)}
+                          disabled={reordering || index === sections.length - 1}
+                          aria-label={`Move ${section.title} down`}
+                        >
+                          ↓
+                        </button>
 
-                      <button
-                        type='button'
-                        onClick={() => handleDeleteSection(section)}
-                      >
-                        Delete
-                      </button>
+                        <button
+                          type='button'
+                          onClick={() => startEditing(section)}
+                        >
+                          Edit
+                        </button>
+
+                        <button
+                          type='button'
+                          onClick={() => handleDeleteSection(section)}
+                        >
+                          Delete
+                        </button>
+                      </div>
                     </div>
+
+                    <p className='journal-section-body'>
+                      {section.body || 'No reflections yet.'}
+                    </p>
                   </>
                 )}
               </article>
             ))}
           </section>
 
-          <section>
-            <h2>Add a Section</h2>
+          <section className='journal-add-section'>
+            <h3>Add a Journal Section</h3>
 
             <form onSubmit={handleAddSection}>
               <label htmlFor='section-title'>Section Title</label>
               <input
                 id='section-title'
-                type='text'
-                maxLength={100}
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
+                maxLength={100}
+                placeholder='e.g. Favorite Quotes'
                 required
               />
 
               <label htmlFor='section-body'>Your Reflections</label>
               <textarea
                 id='section-body'
-                rows={6}
+                rows={5}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
+                placeholder='Write freely...'
               />
 
               <button type='submit' disabled={saving}>
-                {saving ? 'Saving...' : 'Add Section'}
+                {saving ? 'Saving...' : '+ Add Section'}
               </button>
             </form>
           </section>
-        </>
-      )}
+
+          <p className='journal-privacy-note'>
+            Your writing is only visible to you.
+          </p>
+        </div>
+      </div>
     </main>
   );
 }
