@@ -1,0 +1,237 @@
+.reading-page {
+  min-height: 100vh;
+  padding: 48px 64px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+
+.reading-container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.reading-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 36px;
+}
+
+.reading-back {
+  color: var(--color-clay);
+  text-decoration: none;
+}
+
+.reading-header h1 {
+  margin: 20px 0 8px;
+  font: 500 48px var(--font-heading);
+}
+
+.reading-header p {
+  color: var(--color-taupe);
+}
+
+.reading-add-button {
+  padding: 14px 24px;
+  border-radius: var(--radius-sm);
+  background: var(--color-ink);
+  color: white;
+  text-decoration: none;
+}
+
+.reading-tabs {
+  display: flex;
+  gap: 36px;
+  margin-bottom: 36px;
+  border-bottom: 1px solid var(--color-linen);
+}
+
+.reading-tab {
+  display: flex;
+  gap: 12px;
+  padding: 14px 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--color-taupe);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reading-tab.is-active {
+  border-bottom-color: var(--color-clay);
+  color: var(--color-clay);
+  font-weight: 600;
+}
+
+.reading-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 360px;
+  gap: 72px;
+  align-items: start;
+}
+
+.reading-list h2,
+.reading-sidebar > h2 {
+  margin: 0 0 22px;
+  color: var(--color-taupe);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.2px;
+  text-transform: uppercase;
+}
+
+.reading-book-card {
+  display: flex;
+  gap: 22px;
+  padding: 20px;
+  margin-bottom: 16px;
+  border: 1px solid var(--color-linen);
+  border-radius: var(--radius-sm);
+  background: #fffdf8;
+}
+
+.reading-book-cover {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  align-items: center;
+  width: 95px;
+  height: 140px;
+  border-radius: 4px;
+  overflow: hidden;
+  padding: 8px;
+  color: white;
+  text-align: center;
+  font-family: var(--font-heading);
+  font-size: 17px;
+}
+
+.reading-book-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.reading-book-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.reading-book-info h3 {
+  margin: 0 0 8px;
+  font: 500 28px var(--font-heading);
+}
+
+.reading-book-info > p {
+  color: var(--color-taupe);
+  font-size: 13px;
+}
+
+.reading-book-actions {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.reading-book-actions a,
+.reading-book-actions button {
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  font: inherit;
+  font-size: 13px;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.reading-book-actions a {
+  border: 1px solid var(--color-linen);
+  color: var(--color-ink);
+}
+
+.reading-book-actions button {
+  border: 0;
+  background: var(--color-ink);
+  color: white;
+}
+
+.reading-book-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.reading-corner {
+  padding: 32px 24px;
+  border-radius: var(--radius-sm);
+  background: #e9e1d4;
+  text-align: center;
+}
+
+.reading-corner-books {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
+  gap: 9px;
+  min-height: 160px;
+}
+
+.reading-corner-spine {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 48px;
+  height: 125px;
+  padding: 5px;
+  border-radius: 3px 3px 0 0;
+  color: white;
+  text-decoration: none;
+  writing-mode: vertical-rl;
+  font-family: var(--font-heading);
+  font-size: 14px;
+  overflow: hidden;
+}
+
+.reading-corner-shelf {
+  height: 12px;
+  background: #ae8868;
+}
+
+.reading-corner > p {
+  margin: 18px 0 0;
+  color: var(--color-taupe);
+  font-size: 12px;
+}
+
+.reading-how-it-works {
+  margin-top: 20px;
+  padding: 24px;
+  border-radius: var(--radius-sm);
+  background: #fffdf8;
+}
+
+.reading-how-it-works h3 {
+  margin-top: 0;
+  font: 500 28px var(--font-heading);
+}
+
+.reading-how-it-works p {
+  color: var(--color-taupe);
+  line-height: 1.7;
+  font-size: 13px;
+}
+
+.reading-empty {
+  padding: 36px;
+  border: 1px solid var(--color-linen);
+  border-radius: var(--radius-sm);
+  background: #fffdf8;
+}
+
+.reading-empty a {
+  color: var(--color-clay);
+}
+
+.reading-error {
+  color: #a12d2d;
+}

@@ -86,6 +86,9 @@ function Library() {
         <Link to='/books/new' className='add-book-link'>
           + Add a Book
         </Link>
+        <Link to='/reading'>
+          Reading & TBR
+        </Link>
 
         {loadingBooks && (
           <p role='status'>Loading your books...</p>
