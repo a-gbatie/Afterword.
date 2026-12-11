@@ -4,6 +4,8 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { deleteBook, getBooks } from '../services/api';
 
+import FinishedBookshelf from '../components/FinishedBookshelf';
+
 import '../styles/library.css';
 
 function Library() {
@@ -98,6 +100,7 @@ function Library() {
           <p role='alert'>{error}</p>
         )}
 
+        <FinishedBookshelf books={books} />
         {!loadingBooks && !error && books.length > 0 && (
           <div className='book-grid'>
             {books.map((book) => (
