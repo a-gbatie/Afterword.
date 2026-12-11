@@ -50,41 +50,55 @@ export async function getCurrentUser(token) {
   return data.user;
 }
 
-export async function getBooks() {
-  const token = sessionStorage.getItem('access_token');
+export async function getBooksPage(page = 1, perPage = 10) {
+  const token = sessionStorage.getItem("access_token");
 
-  if (!token) {
-    throw new Error('Please log in to view your library.');
-  }
-
-  const res = await fetch(`${API_BASE_URL}/books`, {
-    headers: {
-      Authorization: `Bearer ${token}`,
+  const response = await fetch(
+    `${API_BASE_URL}/books?page=${page}&per_page=${perPage}`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
     },
-  });
+  );
 
-  const data = await res.json();
+  const data = await response.json();
 
-  if (!res.ok) {
-    throw new Error(
-      data.error || data.msg || 'Unable to load your books.'
-    );
+  if (!response.ok) {
+    throw new Error(data.error || data.msg || "Unable to load books.");
   }
 
-  return data.books;
+  return data;
+}
+
+export async function getBooks() {
+  const allBooks = [];
+  let page = 1;
+  let hasNext = true;
+
+  while (hasNext) {
+    const data = await getBooksPage(page, 50);
+
+    allBooks.push(...data.books);
+
+    hasNext = data.pagination.has_next;
+    page += 1;
+  }
+
+  return allBooks;
 }
 
 export async function createBook(bookData) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
   if (!token) {
-    throw new Error('Please log in to add a book.');
+    throw new Error("Please log in to add a book.");
   }
 
   const res = await fetch(`${API_BASE_URL}/books`, {
-    method: 'POST',
+    method: "POST",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(bookData),
@@ -93,16 +107,14 @@ export async function createBook(bookData) {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(
-      data.error || data.msg || 'Unable to add your book.'
-    );
+    throw new Error(data.error || data.msg || "Unable to add your book.");
   }
 
   return data.book;
 }
 
 export async function getBook(bookId) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
   const res = await fetch(`${API_BASE_URL}/books/${bookId}`, {
     headers: {
@@ -113,19 +125,19 @@ export async function getBook(bookId) {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.error || data.msg || 'Unable to load book.');
+    throw new Error(data.error || data.msg || "Unable to load book.");
   }
 
   return data.book;
 }
 
 export async function updateBook(bookId, changes) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
   const res = await fetch(`${API_BASE_URL}/books/${bookId}`, {
-    method: 'PATCH',
+    method: "PATCH",
     headers: {
-      'Content-Type': 'application/json',
+      "Content-Type": "application/json",
       Authorization: `Bearer ${token}`,
     },
     body: JSON.stringify(changes),
@@ -134,17 +146,17 @@ export async function updateBook(bookId, changes) {
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.error || data.msg || 'Unable to update book.');
+    throw new Error(data.error || data.msg || "Unable to update book.");
   }
 
   return data.book;
 }
 
 export async function deleteBook(bookId) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
   const res = await fetch(`${API_BASE_URL}/books/${bookId}`, {
-    method: 'DELETE',
+    method: "DELETE",
     headers: {
       Authorization: `Bearer ${token}`,
     },
@@ -152,53 +164,45 @@ export async function deleteBook(bookId) {
 
   if (!res.ok) {
     const data = await res.json();
-    throw new Error(data.error || data.msg || 'Unable to delete book.');
+    throw new Error(data.error || data.msg || "Unable to delete book.");
   }
 }
 
 export async function getSections(bookId) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
-  const res = await fetch(
-    `${API_BASE_URL}/books/${bookId}/sections`,
-    {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    }
-  );
+  const res = await fetch(`${API_BASE_URL}/books/${bookId}/sections`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
 
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(
-      data.error || data.msg || 'Unable to load journal.'
-    );
+    throw new Error(data.error || data.msg || "Unable to load journal.");
   }
 
   return data.sections;
 }
 
 export async function createSection(bookId, sectionData) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
-  const res = await fetch(
-    `${API_BASE_URL}/books/${bookId}/sections`,
-    {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(sectionData),
-    }
-  );
+  const res = await fetch(`${API_BASE_URL}/books/${bookId}/sections`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(sectionData),
+  });
 
   const data = await res.json();
 
   if (!res.ok) {
     throw new Error(
-      data.error || data.msg || 'Unable to create journal section.'
+      data.error || data.msg || "Unable to create journal section.",
     );
   }
 
@@ -206,69 +210,64 @@ export async function createSection(bookId, sectionData) {
 }
 
 export async function updateSection(bookId, sectionId, changes) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
   const res = await fetch(
     `${API_BASE_URL}/books/${bookId}/sections/${sectionId}`,
     {
-      method: 'PATCH',
+      method: "PATCH",
       headers: {
-        'Content-Type': 'application/json',
+        "Content-Type": "application/json",
         Authorization: `Bearer ${token}`,
       },
       body: JSON.stringify(changes),
-    }
+    },
   );
 
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(data.error || data.msg || 'Unable to update section.');
+    throw new Error(data.error || data.msg || "Unable to update section.");
   }
 
   return data.section;
 }
 
 export async function deleteSection(bookId, sectionId) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
   const res = await fetch(
     `${API_BASE_URL}/books/${bookId}/sections/${sectionId}`,
     {
-      method: 'DELETE',
+      method: "DELETE",
       headers: {
         Authorization: `Bearer ${token}`,
       },
-    }
+    },
   );
 
   if (!res.ok) {
     const data = await res.json();
-    throw new Error(data.error || data.msg || 'Unable to delete section.');
+    throw new Error(data.error || data.msg || "Unable to delete section.");
   }
 }
 
 export async function reorderSections(bookId, sectionIds) {
-  const token = sessionStorage.getItem('access_token');
+  const token = sessionStorage.getItem("access_token");
 
-  const res = await fetch(
-    `${API_BASE_URL}/books/${bookId}/sections/reorder`,
-    {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ section_ids: sectionIds }),
-    }
-  );
+  const res = await fetch(`${API_BASE_URL}/books/${bookId}/sections/reorder`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify({ section_ids: sectionIds }),
+  });
 
   const data = await res.json();
 
   if (!res.ok) {
-    throw new Error(
-      data.error || data.msg || 'Unable to reorder sections.'
-    );
+    throw new Error(data.error || data.msg || "Unable to reorder sections.");
   }
 
   return data.sections;
