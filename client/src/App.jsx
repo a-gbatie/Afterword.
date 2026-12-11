@@ -4,6 +4,7 @@ import Register from './pages/Register';
 import Login from './pages/Login';
 import Library from './pages/Library';
 import AddBook from './pages/AddBook';
+import EditBook from './pages/EditBook';
 import ProtectedRoute from './components/ProtectedRoute';
 
 function App() {
@@ -15,6 +16,7 @@ function App() {
       <Route element={<ProtectedRoute />}>
         <Route path='/library' element={<Library />} />
         <Route path='/books/new' element={<AddBook />} />
+        <Route path='/books/:bookId/edit' element={<EditBook />} />
       </Route>
       <Route path='*' element={<Navigate to='/library' replace />} />
     </Routes>

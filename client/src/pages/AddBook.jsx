@@ -22,8 +22,8 @@ function AddBook() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
 
-  function handleChange(event) {
-    const { name, value } = event.target;
+  function handleChange(e) {
+    const { name, value } = e.target;
 
     setFormData((previous) => ({
       ...previous,
@@ -31,8 +31,8 @@ function AddBook() {
     }));
   }
 
-  async function handleSubmit(event) {
-    event.preventDefault();
+  async function handleSubmit(e) {
+    e.preventDefault();
 
     setError('');
     setLoading(true);

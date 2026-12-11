@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 
 import { useAuth } from '../hooks/useAuth';
-import { getBooks } from '../services/api';
+import { deleteBook, getBooks } from '../services/api';
 
 import '../styles/library.css';
 
@@ -42,6 +42,26 @@ function Library() {
     };
   }, []);
 
+  async function handleDelete(book) {
+  const confirmed = window.confirm(
+    `Delete '${book.title}'? This will also delete its journal sections.`
+  );
+
+  if (!confirmed) return;
+
+  try {
+    await deleteBook(book.id);
+
+    setBooks((previous) =>
+      previous.filter((item) => item.id !== book.id)
+    );
+
+    setError('');
+  } catch (err) {
+    setError(err.message);
+  }
+}
+
   function handleLogout() {
     logout();
     navigate('/login', { replace: true });
@@ -54,7 +74,7 @@ function Library() {
 
         <p>Welcome back, {user.username}.</p>
 
-        <button type="button" onClick={handleLogout}>
+        <button type='button' onClick={handleLogout}>
           Log Out
         </button>
       </header>
@@ -86,6 +106,14 @@ function Library() {
                 {book.rating && (
                   <p>Rating: {book.rating}/5</p>
                 )}
+
+                <div className='book-card-actions'>
+                  <Link to={`/books/${book.id}/edit`}>
+                    Edit
+                  </Link>
+
+                  <button type='button' onClick={() => handleDelete(book)}>Delete</button>
+                </div>
               </article>
             ))}
           </div>

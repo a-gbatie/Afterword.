@@ -56,6 +56,29 @@
   text-decoration: none;
 }
 
+.book-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.book-card-actions a,
+.book-card-actions button {
+  padding: 8px 14px;
+  border: 1px solid #ded7cb;
+  border-radius: 8px;
+  background: #f6f2e9;
+  color: #39372f;
+  font: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.book-card-actions button {
+  color: #a12d2d;
+}
+
 @media (max-width: 600px) {
   .library-page {
     padding: 24px 16px;

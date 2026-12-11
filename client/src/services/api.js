@@ -100,3 +100,58 @@ export async function createBook(bookData) {
 
   return data.book;
 }
+
+export async function getBook(bookId) {
+  const token = sessionStorage.getItem('access_token');
+
+  const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.msg || 'Unable to load book.');
+  }
+
+  return data.book;
+}
+
+export async function updateBook(bookId, changes) {
+  const token = sessionStorage.getItem('access_token');
+
+  const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+    method: 'PATCH',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${token}`,
+    },
+    body: JSON.stringify(changes),
+  });
+
+  const data = await response.json();
+
+  if (!response.ok) {
+    throw new Error(data.error || data.msg || 'Unable to update book.');
+  }
+
+  return data.book;
+}
+
+export async function deleteBook(bookId) {
+  const token = sessionStorage.getItem('access_token');
+
+  const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+    method: 'DELETE',
+    headers: {
+      Authorization: `Bearer ${token}`,
+    },
+  });
+
+  if (!response.ok) {
+    const data = await response.json();
+    throw new Error(data.error || data.msg || 'Unable to delete book.');
+  }
+}
