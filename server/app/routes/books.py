@@ -80,7 +80,7 @@ def get_books():
 @books_bp.get('/<int:book_id>')
 @jwt_required()
 def get_book(book_id):
-  user_id = int(get_jwt_indentity())
+  user_id = int(get_jwt_identity())
   
   book = db.session.execute(
     db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
@@ -149,5 +149,22 @@ def update_book(book_id):
     'message': 'Book updated successfully.',
     'book': serialize_book(book)
   }), 200
-  
-  
+
+@books_bp.delete('/<int:book_id>')
+@jwt_required()
+def delete_book(book_id):
+  user_id = int(get_jwt_identity())
+
+  book = db.session.execute(
+    db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
+  ).scalar_one_or_none()
+
+  if book is None:
+    return jsonify({
+      'error': 'Book not found.'
+    }), 404
+
+  db.session.delete(book)
+  db.session.commit()
+
+  return '', 204
