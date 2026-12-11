@@ -1,0 +1,94 @@
+.journal-page {
+  min-height: 100vh;
+  padding: 40px 24px;
+  background: #f6f2e9;
+  color: #39372f;
+}
+
+.journal-page > header,
+.journal-page > section {
+  max-width: 760px;
+  margin: 32px auto;
+}
+
+.journal-page > a {
+  color: #97644d;
+}
+
+.journal-page h1,
+.journal-page h2,
+.journal-page h3 {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+}
+
+.journal-page h1 {
+  font-size: 44px;
+  margin-bottom: 4px;
+}
+
+.journal-page h2 {
+  font-size: 30px;
+}
+
+.journal-section {
+  background: white;
+  border: 1px solid #ded7cb;
+  border-radius: 12px;
+  padding: 24px;
+  margin-bottom: 20px;
+}
+
+.journal-section h3 {
+  font-size: 27px;
+  margin-top: 0;
+}
+
+.journal-section p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+}
+
+.journal-page form,
+.journal-edit-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.journal-page input,
+.journal-page textarea {
+  width: 100%;
+  padding: 12px;
+  font: inherit;
+  border: 1px solid #ded7cb;
+  border-radius: 8px;
+}
+
+.journal-page button {
+  padding: 10px 16px;
+  border: none;
+  border-radius: 8px;
+  background: #97644d;
+  color: white;
+  cursor: pointer;
+}
+
+.journal-page button:disabled {
+  opacity: 0.6;
+}
+
+.journal-section-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+@media (max-width: 600px) {
+  .journal-page {
+    padding: 24px 16px;
+  }
+
+  .journal-section {
+    padding: 20px;
+  }
+}

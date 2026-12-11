@@ -204,3 +204,46 @@ export async function createSection(bookId, sectionData) {
 
   return data.section;
 }
+
+export async function updateSection(bookId, sectionId, changes) {
+  const token = sessionStorage.getItem('access_token');
+
+  const res = await fetch(
+    `${API_BASE_URL}/books/${bookId}/sections/${sectionId}`,
+    {
+      method: 'PATCH',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(changes),
+    }
+  );
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(data.error || data.msg || 'Unable to update section.');
+  }
+
+  return data.section;
+}
+
+export async function deleteSection(bookId, sectionId) {
+  const token = sessionStorage.getItem('access_token');
+
+  const res = await fetch(
+    `${API_BASE_URL}/books/${bookId}/sections/${sectionId}`,
+    {
+      method: 'DELETE',
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  if (!res.ok) {
+    const data = await res.json();
+    throw new Error(data.error || data.msg || 'Unable to delete section.');
+  }
+}

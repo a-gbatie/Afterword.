@@ -5,7 +5,11 @@ import {
   getBook,
   getSections,
   createSection,
+  updateSection,
+  deleteSection,
 } from '../services/api';
+
+import '../styles/Journal.css';
 
 function BookJournal() {
   const { bookId } = useParams();
@@ -17,6 +21,10 @@ function BookJournal() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
+  const [editingId, setEditingId] = useState(null);
+  const [editTitle, setEditTitle] = useState('');
+  const [editBody, setEditBody] = useState('');
+  const [updating, setUpdating] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -73,8 +81,78 @@ function BookJournal() {
     }
   }
 
+  function startEditing(section) {
+    setEditingId(section.id);
+    setEditTitle(section.title);
+    setEditBody(section.body);
+    setError('');
+  }
+
+  function cancelEditing() {
+    setEditingId(null);
+    setEditTitle('');
+    setEditBody('');
+  }
+
+  async function handleSaveSection(sectionId) {
+    if (!editTitle.trim()) {
+      setError('Section title cannot be blank.');
+      return;
+    }
+
+    setUpdating(true);
+    setError('');
+
+    try {
+      const updated = await updateSection(bookId, sectionId, {
+        title: editTitle.trim(),
+        body: editBody,
+      });
+
+      setSections((previous) =>
+        previous.map((section) =>
+          section.id === sectionId ? updated : section,
+        ),
+      );
+
+      cancelEditing();
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  async function handleDeleteSection(section) {
+    const confirmed = window.confirm(
+      `Delete '${section.title}'? This cannot be undone.`,
+    );
+
+    if (!confirmed) return;
+
+    setError('');
+
+    try {
+      await deleteSection(bookId, section.id);
+
+      setSections((previous) =>
+        previous.filter((item) => item.id !== section.id),
+      );
+
+      if (editingId === section.id) {
+        cancelEditing();
+      }
+    } catch (err) {
+      setError(err.message);
+    }
+  }
+
   if (loading) {
-    return <main><p role='status'>Loading journal...</p></main>;
+    return (
+      <main>
+        <p role='status'>Loading journal...</p>
+      </main>
+    );
   }
 
   return (
@@ -95,15 +173,73 @@ function BookJournal() {
         <>
           <section aria-label='Journal sections'>
             {sections.length === 0 && (
-              <p>
-                Your journal is empty. Create your first section.
-              </p>
+              <p>Your journal is empty. Create your first section.</p>
             )}
 
             {sections.map((section) => (
               <article key={section.id} className='journal-section'>
-                <h3>{section.title}</h3>
-                <p>{section.body || 'No reflections yet.'}</p>
+                {editingId === section.id ? (
+                  <div className='journal-edit-form'>
+                    <label htmlFor={`edit-title-${section.id}`}>
+                      Section Title
+                    </label>
+                    <input
+                      id={`edit-title-${section.id}`}
+                      value={editTitle}
+                      onChange={(e) => setEditTitle(e.target.value)}
+                      maxLength={100}
+                    />
+
+                    <label htmlFor={`edit-body-${section.id}`}>
+                      Your Reflections
+                    </label>
+                    <textarea
+                      id={`edit-body-${section.id}`}
+                      rows={6}
+                      value={editBody}
+                      onChange={(e) => setEditBody(e.target.value)}
+                    />
+
+                    <div className='journal-section-actions'>
+                      <button
+                        type='button'
+                        onClick={() => handleSaveSection(section.id)}
+                        disabled={updating}
+                      >
+                        {updating ? 'Saving...' : 'Save Changes'}
+                      </button>
+
+                      <button
+                        type='button'
+                        onClick={cancelEditing}
+                        disabled={updating}
+                      >
+                        Cancel
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <>
+                    <h3>{section.title}</h3>
+                    <p>{section.body || 'No reflections yet.'}</p>
+
+                    <div className='journal-section-actions'>
+                      <button
+                        type='button'
+                        onClick={() => startEditing(section)}
+                      >
+                        Edit
+                      </button>
+
+                      <button
+                        type='button'
+                        onClick={() => handleDeleteSection(section)}
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </>
+                )}
               </article>
             ))}
           </section>
