@@ -4,7 +4,10 @@
    ========================================= */
 
 .reading-room {
-  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
   background: #eae4d9;
   color: var(--color-ink);
 }
@@ -14,10 +17,14 @@
   grid-template-columns: 220px minmax(0, 1fr) 220px;
   gap: 48px;
   align-items: center;
+
+  width: 100%;
   max-width: 1320px;
-  min-height: calc(100vh - 90px);
-  padding: 48px 32px;
+  flex: 1;
+  min-height: 0;
+  padding: 32px;
   margin: 0 auto;
+
 }
 
 /* LEFT PANEL */
