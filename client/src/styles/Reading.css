@@ -253,3 +253,91 @@
   outline: 2px solid #a12d2d;
   outline-offset: 3px;
 }
+
+/* =========================================
+   FINISH BOOK DIALOG
+   ========================================= */
+
+.finish-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 24px;
+  background: rgba(39, 35, 31, 0.5);
+}
+
+.finish-dialog {
+  width: 100%;
+  max-width: 460px;
+  padding: 36px;
+  border: 1px solid var(--color-linen);
+  border-radius: var(--radius-lg);
+  background: #fffdf8;
+  box-shadow: 0 20px 60px rgba(39, 35, 31, 0.2);
+}
+
+.finish-dialog h2 {
+  margin: 0 0 12px;
+  font: 500 36px var(--font-heading);
+}
+
+.finish-dialog > p {
+  color: var(--color-taupe);
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.finish-dialog form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.finish-dialog label {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.finish-dialog select,
+.finish-dialog input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 14px;
+  border: 1px solid var(--color-linen);
+  border-radius: var(--radius-sm);
+  background: white;
+  color: var(--color-ink);
+  font: inherit;
+}
+
+.finish-dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.finish-dialog-actions button {
+  padding: 12px 18px;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--color-clay);
+  color: white;
+  font: inherit;
+  cursor: pointer;
+}
+
+.finish-dialog-actions .finish-cancel-button {
+  border: 1px solid var(--color-linen);
+  background: transparent;
+  color: var(--color-ink);
+}
+
+.finish-dialog-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

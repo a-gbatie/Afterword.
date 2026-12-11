@@ -16,6 +16,10 @@ function Reading() {
   const [updatingId, setUpdatingId] = useState(null);
   const [deletingId, setDeletingId] = useState(null);
   const [error, setError] = useState("");
+  const [finishingBook, setFinishingBook] = useState(null);
+  const [finishRating, setFinishRating] = useState("");
+  const [finishDate, setFinishDate] = useState("");
+  const [finishing, setFinishing] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -63,6 +67,53 @@ function Reading() {
       setError(err.message);
     } finally {
       setUpdatingId(null);
+    }
+  }
+
+  function openFinishDialog(book) {
+    setFinishingBook(book);
+    setFinishRating(book.rating == null ? "" : String(book.rating));
+    setFinishDate(book.date_finished || "");
+    setError("");
+  }
+
+  function closeFinishDialog() {
+    if (finishing) return;
+
+    setFinishingBook(null);
+    setFinishRating("");
+    setFinishDate("");
+  }
+
+  async function handleFinishBook(event) {
+    event.preventDefault();
+
+    if (!finishingBook || !finishRating || !finishDate) {
+      setError("Please enter a rating and finish date.");
+      return;
+    }
+
+    setFinishing(true);
+    setError("");
+
+    try {
+      const updated = await updateBook(finishingBook.id, {
+        reading_status: "finished",
+        rating: Number(finishRating),
+        date_finished: finishDate,
+      });
+
+      setBooks((previous) =>
+        previous.map((book) => (book.id === updated.id ? updated : book)),
+      );
+
+      setFinishingBook(null);
+      setFinishRating("");
+      setFinishDate("");
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setFinishing(false);
     }
   }
 
@@ -192,10 +243,9 @@ function Reading() {
                     {activeTab === "reading" && (
                       <button
                         type="button"
-                        disabled={updatingId === book.id}
-                        onClick={() => changeStatus(book, "finished")}
+                        onClick={() => openFinishDialog(book)}
                       >
-                        {updatingId === book.id ? "Saving..." : "Mark Finished"}
+                        Mark Finished
                       </button>
                     )}
 
@@ -262,6 +312,65 @@ function Reading() {
           </aside>
         </div>
       </div>
+      {finishingBook && (
+        <div className="finish-overlay">
+          <section
+            className="finish-dialog"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="finish-dialog-title"
+          >
+            <h2 id="finish-dialog-title">Finish {finishingBook.title}</h2>
+
+            <p>
+              Before this book moves to your bookshelf, record your final rating
+              and finish date.
+            </p>
+
+            <form onSubmit={handleFinishBook}>
+              <label htmlFor="finish-rating">Your Rating *</label>
+              <select
+                id="finish-rating"
+                value={finishRating}
+                onChange={(event) => setFinishRating(event.target.value)}
+                required
+              >
+                <option value="">Select a rating</option>
+                {[1, 2, 3, 4, 5].map((rating) => (
+                  <option key={rating} value={rating}>
+                    {rating} star{rating > 1 ? "s" : ""}
+                  </option>
+                ))}
+              </select>
+
+              <label htmlFor="finish-date">Date Finished *</label>
+              <input
+                id="finish-date"
+                type="date"
+                value={finishDate}
+                onChange={(event) => setFinishDate(event.target.value)}
+                max={new Date().toLocaleDateString("en-CA")}
+                required
+              />
+
+              <div className="finish-dialog-actions">
+                <button
+                  type="button"
+                  className="finish-cancel-button"
+                  onClick={closeFinishDialog}
+                  disabled={finishing}
+                >
+                  Cancel
+                </button>
+
+                <button type="submit" disabled={finishing}>
+                  {finishing ? "Saving..." : "Finish & Add to Shelf"}
+                </button>
+              </div>
+            </form>
+          </section>
+        </div>
+      )}
     </main>
   );
 }

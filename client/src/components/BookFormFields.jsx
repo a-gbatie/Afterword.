@@ -149,6 +149,7 @@ function BookFormFields({ formData, handleChange }) {
                 type="date"
                 value={formData.date_finished}
                 onChange={handleChange}
+                required
               />
             </div>
           )}

@@ -11,6 +11,19 @@ books_bp = Blueprint("books", __name__, url_prefix="/api/books")
 book_schema = BookSchema()
 
 
+def validate_finished_book(reading_status, rating, date_finished):
+    if reading_status != "finished":
+        return None
+
+    if rating is None:
+        return "Finished books must have a rating."
+
+    if date_finished is None:
+        return "Finished books must have a date finished."
+
+    return None
+
+
 @books_bp.post("")
 @jwt_required()
 def create_book():
@@ -28,6 +41,15 @@ def create_book():
 
     if not title:
         return jsonify({"error": "Book title cannot be blank."}), 400
+
+    validation_error = validate_finished_book(
+        validated.get("reading_status", "tbr"),
+        validated.get("rating"),
+        validated.get("date_finished"),
+    )
+
+    if validation_error:
+        return jsonify({"error": validation_error}), 400
 
     user_id = int(get_jwt_identity())
 
@@ -129,6 +151,30 @@ def update_book(book_id):
         validated = book_schema.load(data, partial=True)
     except ValidationError as err:
         return jsonify({"error": "Validation failed.", "details": err.messages}), 400
+
+    final_status = validated.get(
+        "reading_status",
+        book.reading_status,
+    )
+
+    final_rating = validated.get(
+        "rating",
+        book.rating,
+    )
+
+    final_date_finished = validated.get(
+        "date_finished",
+        book.date_finished,
+    )
+
+    validation_error = validate_finished_book(
+        final_status,
+        final_rating,
+        final_date_finished,
+    )
+
+    if validation_error:
+        return jsonify({"error": validation_error}), 400
 
     for field, value in validated.items():
         if field not in data:

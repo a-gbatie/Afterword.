@@ -71,7 +71,7 @@ def test_update_book(client):
     response = client.patch(
         f"/api/books/{book_id}",
         headers=headers,
-        json={"reading_status": "finished", "rating": 5},
+        json={"reading_status": "finished", "rating": 5, "date_finished": "2026-12-10"},
     )
 
     assert response.status_code == 200
@@ -215,3 +215,110 @@ def test_books_pagination(client):
     second_ids = {book["id"] for book in second_data["books"]}
 
     assert first_ids.isdisjoint(second_ids)
+
+
+def test_cannot_create_finished_book_without_completion_details(client):
+    token = register_and_login(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    response = client.post(
+        "/api/books",
+        headers=headers,
+        json={
+            "title": "Jane Eyre",
+            "reading_status": "finished",
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == ("Finished books must have a rating.")
+
+
+def test_cannot_finish_book_without_date(client):
+    token = register_and_login(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    created = client.post(
+        "/api/books",
+        headers=headers,
+        json={
+            "title": "Jane Eyre",
+            "reading_status": "reading",
+        },
+    )
+
+    book_id = created.get_json()["book"]["id"]
+
+    response = client.patch(
+        f"/api/books/{book_id}",
+        headers=headers,
+        json={
+            "reading_status": "finished",
+            "rating": 5,
+        },
+    )
+
+    assert response.status_code == 400
+    assert response.get_json()["error"] == ("Finished books must have a date finished.")
+
+
+def test_finish_book_with_rating_and_date(client):
+    token = register_and_login(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    created = client.post(
+        "/api/books",
+        headers=headers,
+        json={
+            "title": "Jane Eyre",
+            "reading_status": "reading",
+        },
+    )
+
+    book_id = created.get_json()["book"]["id"]
+
+    response = client.patch(
+        f"/api/books/{book_id}",
+        headers=headers,
+        json={
+            "reading_status": "finished",
+            "rating": 5,
+            "date_finished": "2026-12-10",
+        },
+    )
+
+    assert response.status_code == 200
+
+    book = response.get_json()["book"]
+
+    assert book["reading_status"] == "finished"
+    assert book["rating"] == 5
+    assert book["date_finished"] == "2026-12-10"
+
+
+def test_cannot_remove_rating_from_finished_book(client):
+    token = register_and_login(client)
+    headers = {"Authorization": f"Bearer {token}"}
+
+    created = client.post(
+        "/api/books",
+        headers=headers,
+        json={
+            "title": "Jane Eyre",
+            "reading_status": "finished",
+            "rating": 5,
+            "date_finished": "2026-12-10",
+        },
+    )
+
+    assert created.status_code == 201
+
+    book_id = created.get_json()["book"]["id"]
+
+    response = client.patch(
+        f"/api/books/{book_id}",
+        headers=headers,
+        json={"rating": None},
+    )
+
+    assert response.status_code == 400
