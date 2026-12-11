@@ -1,86 +1,27 @@
+
+/* =========================================
+   LIBRARY
+   ========================================= */
+
 .library-page {
+  width: 100%;
   min-height: 100vh;
-  padding: 40px;
-  background-color: #f6f2e9;
-  color: #39372f;
+  margin: 0;
+  padding: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
 }
 
-.library-page header {
-  margin-bottom: 48px;
-}
+/* Loading and error states */
 
-.library-page h1,
-.library-page h2,
-.book-card h3 {
-  font-family: 'Cormorant Garamond', Georgia, serif;
-}
-
-.library-page h1 {
-  font-size: 40px;
-}
-
-.library-page h2 {
-  font-size: 32px;
-}
-
-.book-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-  gap: 20px;
-  margin-top: 32px;
-}
-
-.book-card {
+.library-page > [role='status'],
+.library-page > [role='alert'] {
+  max-width: 1120px;
+  margin: 48px auto;
   padding: 24px;
-  background: #fff;
-  border: 1px solid #ded7cb;
-  border-radius: 12px;
+  font-size: 15px;
 }
 
-.book-card h3 {
-  font-size: 26px;
-  margin: 0 0 8px;
-}
-
-.book-card p {
-  color: #847666;
-}
-
-.add-book-link {
-  display: inline-block;
-  margin-top: 12px;
-  padding: 12px 20px;
-  border-radius: 8px;
-  background: #97644d;
-  color: white;
-  text-decoration: none;
-}
-
-.book-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 20px;
-}
-
-.book-card-actions a,
-.book-card-actions button {
-  padding: 8px 14px;
-  border: 1px solid #ded7cb;
-  border-radius: 8px;
-  background: #f6f2e9;
-  color: #39372f;
-  font: inherit;
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.book-card-actions button {
+.library-page > [role='alert'] {
   color: #a12d2d;
-}
-
-@media (max-width: 600px) {
-  .library-page {
-    padding: 24px 16px;
-  }
 }
