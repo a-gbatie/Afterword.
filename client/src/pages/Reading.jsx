@@ -1,20 +1,21 @@
-import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { getBooks, updateBook } from '../services/api';
-import '../styles/reading.css';
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
+import { getBooks, updateBook, deleteBook } from "../services/api";
+import "../styles/Reading.css";
 
 const tabs = [
-  { value: 'reading', label: 'Currently Reading' },
-  { value: 'tbr', label: 'To Be Read' },
-  { value: 'finished', label: 'Finished' },
+  { value: "reading", label: "Currently Reading" },
+  { value: "tbr", label: "To Be Read" },
+  { value: "finished", label: "Finished" },
 ];
 
 function Reading() {
   const [books, setBooks] = useState([]);
-  const [activeTab, setActiveTab] = useState('reading');
+  const [activeTab, setActiveTab] = useState("reading");
   const [loading, setLoading] = useState(true);
   const [updatingId, setUpdatingId] = useState(null);
-  const [error, setError] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
+  const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
@@ -38,27 +39,25 @@ function Reading() {
   }, []);
 
   const filteredBooks = books.filter(
-    (book) => book.reading_status === activeTab
+    (book) => book.reading_status === activeTab,
   );
 
   const readingBooks = books.filter(
-    (book) => book.reading_status === 'reading'
+    (book) => book.reading_status === "reading",
   );
 
   async function changeStatus(book, newStatus) {
     setUpdatingId(book.id);
-    setError('');
+    setError("");
 
     try {
       const updated = await updateBook(book.id, {
         reading_status: newStatus,
-        ...(newStatus !== 'finished' ? { date_finished: null } : {}),
+        ...(newStatus !== "finished" ? { date_finished: null } : {}),
       });
 
       setBooks((previous) =>
-        previous.map((item) =>
-          item.id === book.id ? updated : item
-        )
+        previous.map((item) => (item.id === book.id ? updated : item)),
       );
     } catch (err) {
       setError(err.message);
@@ -67,8 +66,34 @@ function Reading() {
     }
   }
 
+  async function handleDeleteBook(book) {
+    const confirmed = window.confirm(
+      `Are you sure you want to delete "${book.title}"?\n\n` +
+        "This will also permanently delete its journal sections.",
+    );
+
+    if (!confirmed) return;
+
+    setDeletingId(book.id);
+    setError("");
+
+    try {
+      await deleteBook(book.id);
+
+      setBooks((previous) => previous.filter((item) => item.id !== book.id));
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setDeletingId(null);
+    }
+  }
+
   if (loading) {
-    return <main className="reading-page"><p>Loading books...</p></main>;
+    return (
+      <main className="reading-page">
+        <p>Loading books...</p>
+      </main>
+    );
   }
 
   return (
@@ -81,8 +106,8 @@ function Reading() {
             </Link>
             <h1>Your reading journey</h1>
             <p>
-              Keep books close while you read, and move them to
-              your shelves when you finish.
+              Keep books close while you read, and move them to your shelves
+              when you finish.
             </p>
           </div>
 
@@ -94,7 +119,7 @@ function Reading() {
         <nav className="reading-tabs" aria-label="Reading status">
           {tabs.map((tab) => {
             const count = books.filter(
-              (book) => book.reading_status === tab.value
+              (book) => book.reading_status === tab.value,
             ).length;
 
             return (
@@ -103,8 +128,8 @@ function Reading() {
                 type="button"
                 className={
                   activeTab === tab.value
-                    ? 'reading-tab is-active'
-                    : 'reading-tab'
+                    ? "reading-tab is-active"
+                    : "reading-tab"
                 }
                 aria-pressed={activeTab === tab.value}
                 onClick={() => setActiveTab(tab.value)}
@@ -116,16 +141,20 @@ function Reading() {
           })}
         </nav>
 
-        {error && <p className="reading-error" role="alert">{error}</p>}
+        {error && (
+          <p className="reading-error" role="alert">
+            {error}
+          </p>
+        )}
 
         <div className="reading-layout">
           <section className="reading-list">
             <h2>
-              {activeTab === 'reading'
-                ? 'On Your Side Table'
-                : activeTab === 'tbr'
-                ? 'Your Reading List'
-                : 'On Your Bookshelf'}
+              {activeTab === "reading"
+                ? "On Your Side Table"
+                : activeTab === "tbr"
+                  ? "Your Reading List"
+                  : "On Your Bookshelf"}
             </h2>
 
             {filteredBooks.length === 0 && (
@@ -140,14 +169,11 @@ function Reading() {
                 <div
                   className="reading-book-cover"
                   style={{
-                    backgroundColor: book.spine_color || '#97644D',
+                    backgroundColor: book.spine_color || "#97644D",
                   }}
                 >
                   {book.cover_url ? (
-                    <img
-                      src={book.cover_url}
-                      alt={`Cover of ${book.title}`}
-                    />
+                    <img src={book.cover_url} alt={`Cover of ${book.title}`} />
                   ) : (
                     <span>{book.title}</span>
                   )}
@@ -156,42 +182,43 @@ function Reading() {
                 <div className="reading-book-info">
                   <h3>{book.title}</h3>
                   <p>
-                    {book.author || 'Unknown author'}
-                    {book.genre ? ` · ${book.genre}` : ''}
+                    {book.author || "Unknown author"}
+                    {book.genre ? ` · ${book.genre}` : ""}
                   </p>
 
                   <div className="reading-book-actions">
-                    <Link to={`/books/${book.id}/journal`}>
-                      Open Journal
-                    </Link>
+                    <Link to={`/books/${book.id}/journal`}>Open Journal</Link>
 
-                    {activeTab === 'reading' && (
+                    {activeTab === "reading" && (
                       <button
                         type="button"
                         disabled={updatingId === book.id}
-                        onClick={() => changeStatus(book, 'finished')}
+                        onClick={() => changeStatus(book, "finished")}
                       >
-                        {updatingId === book.id
-                          ? 'Saving...'
-                          : 'Mark Finished'}
+                        {updatingId === book.id ? "Saving..." : "Mark Finished"}
                       </button>
                     )}
 
-                    {activeTab === 'tbr' && (
+                    {activeTab === "tbr" && (
                       <button
                         type="button"
                         disabled={updatingId === book.id}
-                        onClick={() => changeStatus(book, 'reading')}
+                        onClick={() => changeStatus(book, "reading")}
                       >
-                        {updatingId === book.id
-                          ? 'Saving...'
-                          : 'Start Reading'}
+                        {updatingId === book.id ? "Saving..." : "Start Reading"}
                       </button>
                     )}
 
-                    <Link to={`/books/${book.id}/edit`}>
-                      Edit
-                    </Link>
+                    <Link to={`/books/${book.id}/edit`}>Edit</Link>
+
+                    <button
+                      type="button"
+                      className="reading-delete-button"
+                      disabled={deletingId === book.id}
+                      onClick={() => handleDeleteBook(book)}
+                    >
+                      {deletingId === book.id ? "Deleting..." : "Delete"}
+                    </button>
                   </div>
                 </div>
               </article>
@@ -209,8 +236,7 @@ function Reading() {
                     to={`/books/${book.id}/journal`}
                     className="reading-corner-spine"
                     style={{
-                      backgroundColor:
-                        book.spine_color || '#97644D',
+                      backgroundColor: book.spine_color || "#97644D",
                     }}
                     title={book.title}
                     aria-label={`Open journal for ${book.title}`}
@@ -227,12 +253,10 @@ function Reading() {
 
             <div className="reading-how-it-works">
               <h3>How your books move</h3>
+              <p>To Be Read → Currently Reading → Finished</p>
               <p>
-                To Be Read → Currently Reading → Finished
-              </p>
-              <p>
-                Finishing a book adds it to your virtual bookshelf.
-                Your journal stays with it through every stage.
+                Finishing a book adds it to your virtual bookshelf. Your journal
+                stays with it through every stage.
               </p>
             </div>
           </aside>

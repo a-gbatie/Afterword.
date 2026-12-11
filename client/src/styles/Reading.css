@@ -235,3 +235,21 @@
 .reading-error {
   color: #a12d2d;
 }
+
+/* Delete book action */
+
+.reading-book-actions button.reading-delete-button {
+  background-color: #fff7f5;
+  color: #a12d2d;
+  border: 1px solid #e3c9c5;
+}
+
+.reading-book-actions button.reading-delete-button:hover:not(:disabled) {
+  background-color: #f7e7e3;
+  color: #a12d2d;
+}
+
+.reading-book-actions button.reading-delete-button:focus-visible {
+  outline: 2px solid #a12d2d;
+  outline-offset: 3px;
+}
