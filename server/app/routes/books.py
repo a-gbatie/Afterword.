@@ -94,3 +94,60 @@ def get_book(book_id):
   return jsonify({
     'book': serialize_book(book)
   }), 200
+  
+@books_bp.patch('/<int:book_id>')
+@jwt_required()
+def update_book(book_id):
+  user_id = int(get_jwt_identity())
+  
+  book = db.session.execute(
+    db.select(Book).where(Book.id == book_id, Book.user_id == user_id)
+  ).scalar_one_or_none()
+  
+  if book is None:
+    return jsonify({
+      'error': 'Book not found.'
+    }), 404
+    
+  data = request.get_json(silent=True)
+  
+  if not isinstance(data, dict):
+    return jsonify({
+      'error': 'A JSON object is required.'
+    }), 400
+    
+  if not data:
+    return jsonify({
+      'error': 'No changes were provided.'
+    }), 400
+    
+  try:
+    validated = book_schema.load(data, partial=True)
+  except ValidationError as err:
+    return jsonify({
+      'error': 'Validation failed.',
+      'details': err.messages
+    }), 400
+  
+  for field, value in validated.items():
+    if field not in data:
+      continue
+
+    if field == 'title':
+      value = value.strip()
+      
+      if not value:
+        return jsonify({
+          'error': 'Book title cannot be blank.'
+        }), 400
+    
+    setattr(book, field, value)
+  
+  db.session.commit()
+  
+  return jsonify({
+    'message': 'Book updated successfully.',
+    'book': serialize_book(book)
+  }), 200
+  
+  
