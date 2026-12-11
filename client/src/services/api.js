@@ -57,15 +57,15 @@ export async function getBooks() {
     throw new Error('Please log in to view your library.');
   }
 
-  const response = await fetch(`${API_BASE_URL}/books`, {
+  const res = await fetch(`${API_BASE_URL}/books`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
 
-  const data = await response.json();
+  const data = await res.json();
 
-  if (!response.ok) {
+  if (!res.ok) {
     throw new Error(
       data.error || data.msg || 'Unable to load your books.'
     );
@@ -81,7 +81,7 @@ export async function createBook(bookData) {
     throw new Error('Please log in to add a book.');
   }
 
-  const response = await fetch(`${API_BASE_URL}/books`, {
+  const res = await fetch(`${API_BASE_URL}/books`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
@@ -90,9 +90,9 @@ export async function createBook(bookData) {
     body: JSON.stringify(bookData),
   });
 
-  const data = await response.json();
+  const data = await res.json();
 
-  if (!response.ok) {
+  if (!res.ok) {
     throw new Error(
       data.error || data.msg || 'Unable to add your book.'
     );
@@ -104,15 +104,15 @@ export async function createBook(bookData) {
 export async function getBook(bookId) {
   const token = sessionStorage.getItem('access_token');
 
-  const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+  const res = await fetch(`${API_BASE_URL}/books/${bookId}`, {
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
 
-  const data = await response.json();
+  const data = await res.json();
 
-  if (!response.ok) {
+  if (!res.ok) {
     throw new Error(data.error || data.msg || 'Unable to load book.');
   }
 
@@ -122,7 +122,7 @@ export async function getBook(bookId) {
 export async function updateBook(bookId, changes) {
   const token = sessionStorage.getItem('access_token');
 
-  const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+  const res = await fetch(`${API_BASE_URL}/books/${bookId}`, {
     method: 'PATCH',
     headers: {
       'Content-Type': 'application/json',
@@ -131,9 +131,9 @@ export async function updateBook(bookId, changes) {
     body: JSON.stringify(changes),
   });
 
-  const data = await response.json();
+  const data = await res.json();
 
-  if (!response.ok) {
+  if (!res.ok) {
     throw new Error(data.error || data.msg || 'Unable to update book.');
   }
 
@@ -143,15 +143,64 @@ export async function updateBook(bookId, changes) {
 export async function deleteBook(bookId) {
   const token = sessionStorage.getItem('access_token');
 
-  const response = await fetch(`${API_BASE_URL}/books/${bookId}`, {
+  const res = await fetch(`${API_BASE_URL}/books/${bookId}`, {
     method: 'DELETE',
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
 
-  if (!response.ok) {
-    const data = await response.json();
+  if (!res.ok) {
+    const data = await res.json();
     throw new Error(data.error || data.msg || 'Unable to delete book.');
   }
+}
+
+export async function getSections(bookId) {
+  const token = sessionStorage.getItem('access_token');
+
+  const res = await fetch(
+    `${API_BASE_URL}/books/${bookId}/sections`,
+    {
+      headers: {
+        Authorization: `Bearer ${token}`,
+      },
+    }
+  );
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || data.msg || 'Unable to load journal.'
+    );
+  }
+
+  return data.sections;
+}
+
+export async function createSection(bookId, sectionData) {
+  const token = sessionStorage.getItem('access_token');
+
+  const res = await fetch(
+    `${API_BASE_URL}/books/${bookId}/sections`,
+    {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${token}`,
+      },
+      body: JSON.stringify(sectionData),
+    }
+  );
+
+  const data = await res.json();
+
+  if (!res.ok) {
+    throw new Error(
+      data.error || data.msg || 'Unable to create journal section.'
+    );
+  }
+
+  return data.section;
 }

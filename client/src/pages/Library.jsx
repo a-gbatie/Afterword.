@@ -111,6 +111,9 @@ function Library() {
                   <Link to={`/books/${book.id}/edit`}>
                     Edit
                   </Link>
+                  <Link to={`/books/${book.id}/journal`}>
+                    Open Journal
+                  </Link>
 
                   <button type='button' onClick={() => handleDelete(book)}>Delete</button>
                 </div>
