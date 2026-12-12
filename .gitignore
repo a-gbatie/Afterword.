@@ -3,9 +3,11 @@ __pycache__/
 *.py[cod]
 .pytest_cache/
 .venv/
+pip-wheel-metadata/
 
 # Local databases
 *.db
+*.sqlite
 *.sqlite3
 
 # Environment variables
@@ -19,3 +21,8 @@ dist/
 
 # macOS
 .DS_Store
+.vscode/
+
+# Test coverage
+.coverage
+htmlcov/
