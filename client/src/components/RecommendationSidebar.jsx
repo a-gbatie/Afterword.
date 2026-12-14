@@ -26,15 +26,12 @@ const MAX_RECOMMENDATIONS = 3;
 
 const searchCache = new Map();
 
-
 async function getCachedResults(type, value) {
   const key = `${type}:${normalizeText(value)}`;
 
   if (!searchCache.has(key)) {
     const request = (
-      type === "author"
-        ? searchBooksByAuthor(value)
-        : searchBooksByGenre(value)
+      type === "author" ? searchBooksByAuthor(value) : searchBooksByGenre(value)
     ).catch((error) => {
       searchCache.delete(key);
       throw error;
@@ -55,29 +52,45 @@ function RecommendationSidebar({ books = [] }) {
   const [refreshCount, setRefreshCount] = useState(0);
 
   const [savedPreferences, setSavedPreferences] = useState(() =>
-    getRecommendationPreferences(user?.id)
+    getRecommendationPreferences(user?.id),
   );
 
-  const preferences = useMemo(
-    () => getReadingPreferences(books),
-    [books]
+  const preferences = useMemo(() => getReadingPreferences(books), [books]);
+
+  const pausedAuthors = useMemo(
+    () => savedPreferences.pausedAuthors.map((item) => item.name),
+    [savedPreferences],
   );
 
-  const pausedAuthors = useMemo(() => savedPreferences.pausedAuthors.map((item) => item.name),[savedPreferences]);
-
-  const pausedGenres = savedPreferences.pausedGenres.map(
-    (item) => item.name
-  );
+  const pausedGenres = savedPreferences.pausedGenres.map((item) => item.name);
 
   const favoriteAuthor =
-    preferences.authors.find(
-      (item) => !pausedAuthors.includes(item.name)
-    )?.name ?? "";
+    preferences.authors.find((item) => !pausedAuthors.includes(item.name))
+      ?.name ?? "";
 
   const favoriteGenre =
-    preferences.genres.find(
-      (item) => !pausedGenres.includes(item.name)
-    )?.name ?? "";
+    preferences.genres.find((item) => !pausedGenres.includes(item.name))
+      ?.name ?? "";
+
+  const [recommendationsEnabled, setRecommendationsEnabled] = useState(() => {
+    if (!user?.id) return false;
+
+    return (
+      localStorage.getItem(`afterword:recommendations-enabled:${user.id}`) ===
+      "true"
+    );
+  });
+
+  function handleRecommendationToggle(event) {
+    const enabled = event.target.checked;
+
+    setRecommendationsEnabled(enabled);
+
+    localStorage.setItem(
+      `afterword:recommendations-enabled:${user.id}`,
+      String(enabled),
+    );
+  }
 
   useEffect(() => {
     function reloadPreferences() {
@@ -104,7 +117,7 @@ function RecommendationSidebar({ books = [] }) {
     let active = true;
 
     async function loadRecommendations() {
-      if (!favoriteAuthor && !favoriteGenre) {
+      if (!recommendationsEnabled || (!favoriteAuthor && !favoriteGenre)) {
         setRecommendations([]);
         setError("");
         setLoading(false);
@@ -203,7 +216,15 @@ function RecommendationSidebar({ books = [] }) {
     return () => {
       active = false;
     };
-  }, [books, favoriteAuthor, favoriteGenre, refreshCount, savedPreferences, pausedAuthors]);
+  }, [
+    books,
+    favoriteAuthor,
+    favoriteGenre,
+    refreshCount,
+    savedPreferences,
+    pausedAuthors,
+    recommendationsEnabled,
+  ]);
 
   function handleRefresh() {
     if (favoriteAuthor) {
@@ -241,7 +262,32 @@ function RecommendationSidebar({ books = [] }) {
         A few books inspired by your reading history.
       </p>
 
-      {!favoriteAuthor && !favoriteGenre ? (
+      <div className="recommendation-preferences">
+        <label className="recommendation-toggle-label">
+          <input
+            type="checkbox"
+            checked={recommendationsEnabled}
+            onChange={handleRecommendationToggle}
+            disabled={!user?.id}
+          />
+          <span>Personalize my recommendations</span>
+        </label>
+
+        <details className="recommendation-help">
+          <summary aria-label="How recommendations work">?</summary>
+          <p>
+            Afterword uses your saved books, authors, genres, and reading
+            statuses to suggest new books. It never reads your private journal
+            entries. Book search terms are sent to Open Library. No AI is used
+            for these recommendations.
+          </p>
+        </details>
+      </div>
+      {!recommendationsEnabled ? (
+        <p className="recommendation-message">
+          Turn on recommendations to discover books inspired by your library.
+        </p>
+      ) : !favoriteAuthor && !favoriteGenre ? (
         <p className="recommendation-message">
           Add a few books to discover recommendations personalized to your
           library.

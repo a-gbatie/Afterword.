@@ -283,7 +283,7 @@ function Reading() {
 
             <div className="reading-corner">
               <div className="reading-corner-books">
-                {readingBooks.slice(0, 6).map((book) => (
+                {/* {readingBooks.slice(0, 6).map((book) => (
                   <Link
                     key={book.id}
                     to={`/books/${book.id}/journal`}
@@ -296,13 +296,13 @@ function Reading() {
                   >
                     <span>{book.title}</span>
                   </Link>
-                ))}
+                ))} */}
               </div>
-              <div className="reading-corner-shelf" />
+              {/* <div className="reading-corner-shelf" /> */}
                 
               <RecommendationSidebar books={books} />
 
-              <p>Currently reading books live here.</p>
+              {/* <p>Currently reading books live here.</p> */}
             </div>
 
             <div className="reading-how-it-works">
