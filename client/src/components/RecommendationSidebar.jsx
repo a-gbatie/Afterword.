@@ -13,20 +13,32 @@ import {
   searchBooksByGenre,
 } from "../services/openLibraryApi";
 
+import { useAuth } from "../hooks/useAuth";
+
+import {
+  getRecommendationPreferences,
+  RECOMMENDATION_UPDATE_EVENT,
+} from "../services/recommendationPreferences";
+
 import "../styles/recommendations.css";
 
 const MAX_RECOMMENDATIONS = 3;
 
 const searchCache = new Map();
 
+
 async function getCachedResults(type, value) {
   const key = `${type}:${normalizeText(value)}`;
 
   if (!searchCache.has(key)) {
-    const request =
+    const request = (
       type === "author"
         ? searchBooksByAuthor(value)
-        : searchBooksByGenre(value);
+        : searchBooksByGenre(value)
+    ).catch((error) => {
+      searchCache.delete(key);
+      throw error;
+    });
 
     searchCache.set(key, request);
   }
@@ -35,15 +47,58 @@ async function getCachedResults(type, value) {
 }
 
 function RecommendationSidebar({ books = [] }) {
+  const { user } = useAuth();
+
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
 
-  const preferences = useMemo(() => getReadingPreferences(books), [books]);
+  const [savedPreferences, setSavedPreferences] = useState(() =>
+    getRecommendationPreferences(user?.id)
+  );
 
-  const favoriteAuthor = preferences.authors[0]?.name ?? "";
-  const favoriteGenre = preferences.genres[0]?.name ?? "";
+  const preferences = useMemo(
+    () => getReadingPreferences(books),
+    [books]
+  );
+
+  const pausedAuthors = useMemo(() => savedPreferences.pausedAuthors.map((item) => item.name),[savedPreferences]);
+
+  const pausedGenres = savedPreferences.pausedGenres.map(
+    (item) => item.name
+  );
+
+  const favoriteAuthor =
+    preferences.authors.find(
+      (item) => !pausedAuthors.includes(item.name)
+    )?.name ?? "";
+
+  const favoriteGenre =
+    preferences.genres.find(
+      (item) => !pausedGenres.includes(item.name)
+    )?.name ?? "";
+
+  useEffect(() => {
+    function reloadPreferences() {
+      setSavedPreferences(getRecommendationPreferences(user?.id));
+    }
+
+    reloadPreferences();
+
+    window.addEventListener(RECOMMENDATION_UPDATE_EVENT, reloadPreferences);
+
+    window.addEventListener("storage", reloadPreferences);
+
+    return () => {
+      window.removeEventListener(
+        RECOMMENDATION_UPDATE_EVENT,
+        reloadPreferences,
+      );
+
+      window.removeEventListener("storage", reloadPreferences);
+    };
+  }, [user?.id]);
 
   useEffect(() => {
     let active = true;
@@ -100,7 +155,17 @@ function RecommendationSidebar({ books = [] }) {
         });
       });
 
-      const filtered = filterExistingBooks(candidates, books);
+      const filtered = filterExistingBooks(candidates, books).filter(
+        (candidate) => {
+          const workId = candidate.id?.replace("/works/", "");
+          const author = normalizeText(candidate.author);
+
+          return (
+            !savedPreferences.dismissedWorkIds.includes(workId) &&
+            !pausedAuthors.includes(author)
+          );
+        },
+      );
 
       const authorMatches = filtered.filter((book) => book.source === "author");
 
@@ -138,7 +203,7 @@ function RecommendationSidebar({ books = [] }) {
     return () => {
       active = false;
     };
-  }, [books, favoriteAuthor, favoriteGenre, refreshCount]);
+  }, [books, favoriteAuthor, favoriteGenre, refreshCount, savedPreferences, pausedAuthors]);
 
   function handleRefresh() {
     if (favoriteAuthor) {

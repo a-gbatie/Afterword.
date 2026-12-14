@@ -8,11 +8,18 @@ import {
   X,
 } from "lucide-react";
 
+import { useAuth } from "../hooks/useAuth";
 import { getDiscoveryDetails } from "../services/openLibraryApi";
+import {
+  getRecommendationPreferences,
+  saveRecommendationFeedback,
+} from "../services/recommendationPreferences";
+
 import "../styles/book-details.css";
 
 function BookDetails() {
   const { workId } = useParams();
+  const { user } = useAuth();
   const location = useLocation();
   const navigate = useNavigate();
 
@@ -20,9 +27,16 @@ function BookDetails() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [showFeedback, setShowFeedback] = useState(false);
-  const [dismissed, setDismissed] = useState(false);
+  const [savedPreferences, setSavedPreferences] = useState(() =>
+    getRecommendationPreferences(user?.id),
+  );
   const [reason, setReason] = useState("");
   const [comments, setComments] = useState("");
+  const [feedbackError, setFeedbackError] = useState("");
+
+  const dismissed = book?.id
+    ? savedPreferences.dismissedWorkIds.includes(book.id)
+    : false;
 
   useEffect(() => {
     let active = true;
@@ -73,6 +87,7 @@ function BookDetails() {
   function dismissRecommendation() {
     setReason("");
     setComments("");
+    setFeedbackError("");
     setShowFeedback(true);
   }
 
@@ -80,11 +95,29 @@ function BookDetails() {
     setShowFeedback(false);
     setReason("");
     setComments("");
+    setFeedbackError("");
   }
 
-  function finishFeedback() {
-    setDismissed(true);
-    setShowFeedback(false);
+  function finishFeedback(includeReason = true) {
+    if (!user?.id || !book) return;
+
+    setFeedbackError("");
+
+    try {
+      saveRecommendationFeedback(user.id, {
+        workId: book.id,
+        title: book.title,
+        author: book.author,
+        genre: book.subjects?.[0] ?? "",
+        reason: includeReason ? reason : "",
+        comments: includeReason ? comments : "",
+      });
+
+      setSavedPreferences(getRecommendationPreferences(user.id));
+      setShowFeedback(false);
+    } catch {
+      setFeedbackError("Could not save your preference. Please try again.");
+    }
   }
 
   if (loading) {
@@ -267,7 +300,7 @@ function BookDetails() {
               <button
                 type="button"
                 className="discovery-feedback-submit"
-                onClick={finishFeedback}
+                onClick={() => finishFeedback(true)}
               >
                 Done
               </button>
@@ -275,7 +308,7 @@ function BookDetails() {
               <button
                 type="button"
                 className="discovery-feedback-skip"
-                onClick={finishFeedback}
+                onClick={() => finishFeedback(false)}
               >
                 Skip
               </button>
@@ -289,8 +322,14 @@ function BookDetails() {
               </button>
             </div>
 
+            {feedbackError && (
+              <p role="alert" className="auth-error">
+                {feedbackError}
+              </p>
+            )}
+
             <p className="discovery-dialog-note">
-              Recommendation feedback will be saved in a future update.
+              Your feedback is not shared with an AI service.
             </p>
           </section>
         </div>
