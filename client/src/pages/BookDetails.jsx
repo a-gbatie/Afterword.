@@ -1,7 +1,12 @@
-
 import { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, BookOpen, BookmarkPlus, ExternalLink, X } from "lucide-react";
+import {
+  ArrowLeft,
+  BookOpen,
+  BookmarkPlus,
+  ExternalLink,
+  X,
+} from "lucide-react";
 
 import { getDiscoveryDetails } from "../services/openLibraryApi";
 import "../styles/book-details.css";
@@ -66,18 +71,28 @@ function BookDetails() {
   }
 
   function dismissRecommendation() {
-    setDismissed(true);
+    setReason("");
+    setComments("");
     setShowFeedback(true);
   }
 
+  function cancelFeedback() {
+    setShowFeedback(false);
+    setReason("");
+    setComments("");
+  }
+
   function finishFeedback() {
-    // Persistence and recommendation filtering come next.
-    // Do not send private feedback to an external service.
+    setDismissed(true);
     setShowFeedback(false);
   }
 
   if (loading) {
-    return <main className="discovery-page"><p>Loading book details...</p></main>;
+    return (
+      <main className="discovery-page">
+        <p>Loading book details...</p>
+      </main>
+    );
   }
 
   if (error || !book) {
@@ -149,7 +164,10 @@ function BookDetails() {
 
       <section className="discovery-actions">
         <h2>Add to your reading journey</h2>
-        <p>Choose where this book belongs. You'll be able to review its details before saving.</p>
+        <p>
+          Choose where this book belongs. You'll be able to review its details
+          before saving.
+        </p>
 
         <div className="discovery-buttons">
           <button
@@ -183,31 +201,60 @@ function BookDetails() {
       </section>
 
       {showFeedback && (
-        <div className="discovery-dialog-backdrop">
+        <div
+          className="discovery-dialog-backdrop"
+          onMouseDown={(event) => {
+            if (event.target === event.currentTarget) {
+              cancelFeedback();
+            }
+          }}
+        >
           <section
             className="discovery-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="feedback-title"
           >
-            <h2 id="feedback-title">Help us recommend better books</h2>
+            <div className="discovery-dialog-header">
+              <h2 id="feedback-title">Help us recommend better books</h2>
+
+              <button
+                type="button"
+                className="discovery-dialog-close"
+                onClick={cancelFeedback}
+                aria-label="Close without dismissing recommendation"
+              >
+                <X size={19} aria-hidden="true" />
+              </button>
+            </div>
+
             <p>This is optional. You can skip without explaining.</p>
 
             <label htmlFor="dismiss-reason">Why isn't this a match?</label>
-            <select
-              id="dismiss-reason"
-              value={reason}
-              onChange={(event) => setReason(event.target.value)}
-            >
-              <option value="">Prefer not to say</option>
-              <option value="already_read">I've already read this</option>
-              <option value="author_break">I want a break from this author</option>
-              <option value="genre_break">Not interested in this genre right now</option>
-              <option value="book">This particular book isn't for me</option>
-              <option value="other">Something else</option>
-            </select>
 
-            <label htmlFor="dismiss-comments">Additional thoughts (optional)</label>
+            <div className="discovery-select-wrapper">
+              <select
+                id="dismiss-reason"
+                value={reason}
+                onChange={(event) => setReason(event.target.value)}
+              >
+                <option value="">Prefer not to say</option>
+                <option value="already_read">I've already read this</option>
+                <option value="author_break">
+                  I want a break from this author
+                </option>
+                <option value="genre_break">
+                  Not interested in this genre right now
+                </option>
+                <option value="book">This particular book isn't for me</option>
+                <option value="other">Something else</option>
+              </select>
+            </div>
+
+            <label htmlFor="dismiss-comments">
+              Additional thoughts (optional)
+            </label>
+
             <textarea
               id="dismiss-comments"
               rows={3}
@@ -217,16 +264,33 @@ function BookDetails() {
             />
 
             <div className="discovery-dialog-actions">
-              <button type="button" onClick={finishFeedback}>
+              <button
+                type="button"
+                className="discovery-feedback-submit"
+                onClick={finishFeedback}
+              >
                 Done
               </button>
-              <button type="button" onClick={finishFeedback}>
+
+              <button
+                type="button"
+                className="discovery-feedback-skip"
+                onClick={finishFeedback}
+              >
                 Skip
+              </button>
+
+              <button
+                type="button"
+                className="discovery-feedback-cancel"
+                onClick={cancelFeedback}
+              >
+                Cancel
               </button>
             </div>
 
             <p className="discovery-dialog-note">
-              Feedback saving and recommendation filtering will be added next.
+              Recommendation feedback will be saved in a future update.
             </p>
           </section>
         </div>

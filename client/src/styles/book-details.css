@@ -217,3 +217,124 @@
   margin: 0;
   font-size: 0.72rem !important;
 }
+
+.discovery-dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 18px;
+}
+
+.discovery-dialog-header h2 {
+  flex: 1;
+  margin: 0;
+}
+
+.discovery-dialog-close {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: #75695d;
+  cursor: pointer;
+}
+
+.discovery-dialog-close:hover {
+  background: #eae3d8;
+  color: #332f2a;
+}
+
+.discovery-dialog select,
+.discovery-dialog textarea {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #d9d0c3;
+  border-radius: 7px;
+  background: #fffdf9;
+  color: #332f2a;
+  font-family: inherit;
+  font-size: 0.85rem;
+  line-height: 1.5;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.discovery-dialog select:focus,
+.discovery-dialog textarea:focus {
+  outline: none;
+  border-color: #97644d;
+  box-shadow: 0 0 0 3px rgb(151 100 77 / 12%);
+}
+
+.discovery-dialog textarea {
+  resize: vertical;
+  min-height: 90px;
+}
+
+.discovery-select-wrapper {
+  position: relative;
+}
+
+.discovery-select-wrapper select {
+  appearance: none;
+  -webkit-appearance: none;
+  padding-right: 42px;
+  cursor: pointer;
+}
+
+.discovery-select-wrapper::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  right: 17px;
+  width: 8px;
+  height: 8px;
+  border-right: 1.5px solid #97644d;
+  border-bottom: 1.5px solid #97644d;
+  transform: translateY(-70%) rotate(45deg);
+  pointer-events: none;
+}
+
+/* Dialog actions */
+
+.discovery-dialog-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.discovery-dialog-actions .discovery-feedback-submit {
+  background: #97644d;
+  border: 1px solid #97644d;
+  color: #fff;
+}
+
+.discovery-dialog-actions .discovery-feedback-skip {
+  background: #fffdf9;
+  border: 1px solid #d9d0c3;
+  color: #685c52;
+}
+
+.discovery-dialog-actions .discovery-feedback-cancel {
+  margin-left: auto;
+  background: transparent;
+  border: 1px solid transparent;
+  color: #887b70;
+}
+
+.discovery-dialog-actions .discovery-feedback-cancel:hover {
+  color: #332f2a;
+  text-decoration: underline;
+}
+
+.discovery-dialog-actions button:focus-visible,
+.discovery-dialog-close:focus-visible {
+  outline: 2px solid #97644d;
+  outline-offset: 3px;
+}
