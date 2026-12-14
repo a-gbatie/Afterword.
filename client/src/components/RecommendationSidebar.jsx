@@ -81,8 +81,8 @@ function RecommendationSidebar({ books = [] }) {
     );
   });
 
-  function handleRecommendationToggle(event) {
-    const enabled = event.target.checked;
+  function handleRecommendationToggle(e) {
+    const enabled = e.target.checked;
 
     setRecommendationsEnabled(enabled);
 

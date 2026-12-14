@@ -1,24 +1,29 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { Link } from "react-router-dom";
+
+import { sortBooks } from "../utils/bookSorting";
 
 import FinishedBookshelf from "./FinishedBookshelf";
 
 import "../styles/ReadingRoom.css";
 
 function ReadingRoom({ books }) {
-  const [sortBy, setSortBy] = useState("title");
+  const [sortBy, setSortBy] = useState(
+    () => localStorage.getItem("afterword-bookshelf-sort") || "title"
+  );
 
   const finishedBooks = books.filter(
     (book) => book.reading_status === "finished",
   );
 
-  const sortedBooks = [...finishedBooks].sort((a, b) => {
-    if (sortBy === "author") {
-      return (a.author || "").localeCompare(b.author || "");
-    }
+  const sortedBooks = useMemo(() => sortBooks(books, sortBy), [books, sortBy]);
 
-    return a.title.localeCompare(b.title);
-  });
+  function handleSortChange(e) {
+  const selectedSort = e.target.value;
+
+  setSortBy(selectedSort);
+  localStorage.setItem("afterword-bookshelf-sort", selectedSort);
+}
 
   return (
     <section className="reading-room" aria-label="My Reading Room">
@@ -38,12 +43,15 @@ function ReadingRoom({ books }) {
             <label htmlFor="room-sort">Sort Books</label>
 
             <select
-              id="room-sort"
+              id="bookshelf-sort"
               value={sortBy}
-              onChange={(event) => setSortBy(event.target.value)}
+              onChange={handleSortChange}
             >
-              <option value="title">Title</option>
-              <option value="author">Author</option>
+              <option value="title">Title (A-Z)</option>
+              <option value="author">Author (A-Z)</option>
+              <option value="date_finished">Recently Finished</option>
+              <option value="genre">Genre</option>
+              <option value="color">Color</option>
             </select>
           </div>
 

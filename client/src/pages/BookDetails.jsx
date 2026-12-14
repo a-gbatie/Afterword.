@@ -236,8 +236,8 @@ function BookDetails() {
       {showFeedback && (
         <div
           className="discovery-dialog-backdrop"
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
+          onMouseDown={(e) => {
+            if (e.target === e.currentTarget) {
               cancelFeedback();
             }
           }}
@@ -269,7 +269,7 @@ function BookDetails() {
               <select
                 id="dismiss-reason"
                 value={reason}
-                onChange={(event) => setReason(event.target.value)}
+                onChange={(e) => setReason(e.target.value)}
               >
                 <option value="">Prefer not to say</option>
                 <option value="already_read">I've already read this</option>
@@ -292,7 +292,7 @@ function BookDetails() {
               id="dismiss-comments"
               rows={3}
               value={comments}
-              onChange={(event) => setComments(event.target.value)}
+              onChange={(e) => setComments(e.target.value)}
               placeholder="Tell us what you'd prefer instead..."
             />
 
