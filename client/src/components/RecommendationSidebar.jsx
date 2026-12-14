@@ -1,0 +1,252 @@
+
+import { useEffect, useMemo, useState } from "react";
+import { BookOpen, RefreshCw, Sparkles } from "lucide-react";
+
+import {
+  filterExistingBooks,
+  getReadingPreferences,
+  normalizeText,
+} from "../utils/recommendations";
+
+import {
+  searchBooksByAuthor,
+  searchBooksByGenre,
+} from "../services/openLibraryApi";
+
+import "../styles/recommendations.css";
+
+const MAX_RECOMMENDATIONS = 3;
+
+const searchCache = new Map();
+
+async function getCachedResults(type, value) {
+  const key = `${type}:${normalizeText(value)}`;
+
+  if (!searchCache.has(key)) {
+    const request =
+      type === "author"
+        ? searchBooksByAuthor(value)
+        : searchBooksByGenre(value);
+
+    searchCache.set(key, request);
+  }
+
+  return searchCache.get(key);
+}
+
+function RecommendationSidebar({ books = [] }) {
+  const [recommendations, setRecommendations] = useState([]);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [refreshCount, setRefreshCount] = useState(0);
+
+  const preferences = useMemo(
+    () => getReadingPreferences(books),
+    [books]
+  );
+
+  const favoriteAuthor = preferences.authors[0]?.name ?? "";
+  const favoriteGenre = preferences.genres[0]?.name ?? "";
+
+  useEffect(() => {
+    let active = true;
+
+    async function loadRecommendations() {
+      if (!favoriteAuthor && !favoriteGenre) {
+        setRecommendations([]);
+        setError("");
+        setLoading(false);
+        return;
+      }
+
+      setLoading(true);
+      setError("");
+
+      const searches = [];
+
+      if (favoriteAuthor) {
+        searches.push({
+          type: "author",
+          value: favoriteAuthor,
+        });
+      }
+
+      if (favoriteGenre) {
+        searches.push({
+          type: "genre",
+          value: favoriteGenre,
+        });
+      }
+
+      const results = await Promise.allSettled(
+        searches.map(({ type, value }) =>
+          getCachedResults(type, value)
+        )
+      );
+
+      if (!active) return;
+
+      const candidates = [];
+
+      results.forEach((result, index) => {
+        if (result.status !== "fulfilled") return;
+
+        const search = searches[index];
+
+        result.value.forEach((book) => {
+          candidates.push({
+            ...book,
+            reason:
+              search.type === "author"
+                ? `Because you've been reading ${search.value}.`
+                : `Inspired by your interest in ${search.value}.`,
+            source: search.type,
+          });
+        });
+      });
+
+      const filtered = filterExistingBooks(candidates, books);
+
+      const authorMatches = filtered.filter(
+        (book) => book.source === "author"
+      );
+
+      const genreMatches = filtered.filter(
+        (book) => book.source === "genre"
+      );
+
+      const selected = [];
+
+      if (authorMatches.length) {
+        selected.push(authorMatches[0]);
+      }
+
+      if (genreMatches.length) {
+        selected.push(genreMatches[0]);
+      }
+
+      for (const book of filtered) {
+        if (selected.length >= MAX_RECOMMENDATIONS) break;
+
+        if (!selected.some((item) => item.id === book.id)) {
+          selected.push(book);
+        }
+      }
+
+      setRecommendations(selected.slice(0, MAX_RECOMMENDATIONS));
+
+      if (results.every((result) => result.status === "rejected")) {
+        setError("Recommendations are unavailable right now.");
+      }
+
+      setLoading(false);
+    }
+
+    loadRecommendations();
+
+    return () => {
+      active = false;
+    };
+  }, [books, favoriteAuthor, favoriteGenre, refreshCount]);
+
+  function handleRefresh() {
+    if (favoriteAuthor) {
+      searchCache.delete(
+        `author:${normalizeText(favoriteAuthor)}`
+      );
+    }
+
+    if (favoriteGenre) {
+      searchCache.delete(
+        `genre:${normalizeText(favoriteGenre)}`
+      );
+    }
+
+    setRefreshCount((count) => count + 1);
+  }
+
+  return (
+    <aside className="recommendation-sidebar">
+      <div className="recommendation-heading">
+        <div className="recommendation-heading-title">
+          <Sparkles size={20} aria-hidden="true" />
+          <h2>For Your Next Chapter</h2>
+        </div>
+
+        <button
+          type="button"
+          className="recommendation-refresh"
+          onClick={handleRefresh}
+          disabled={loading || (!favoriteAuthor && !favoriteGenre)}
+          aria-label="Refresh book recommendations"
+          title="Refresh recommendations"
+        >
+          <RefreshCw size={17} aria-hidden="true" />
+        </button>
+      </div>
+
+      <p className="recommendation-description">
+        A few books inspired by your reading history.
+      </p>
+
+      {!favoriteAuthor && !favoriteGenre ? (
+        <p className="recommendation-message">
+          Add a few books to discover recommendations
+          personalized to your library.
+        </p>
+      ) : loading ? (
+        <p className="recommendation-message" role="status">
+          Finding your next read...
+        </p>
+      ) : error ? (
+        <p className="recommendation-message" role="alert">
+          {error}
+        </p>
+      ) : recommendations.length === 0 ? (
+        <p className="recommendation-message">
+          No new matches found yet. Try refreshing later.
+        </p>
+      ) : (
+        <div className="recommendation-list">
+          {recommendations.map((book) => (
+            <article
+              key={book.id}
+              className="recommendation-card"
+            >
+              <div className="recommendation-cover">
+                {book.cover_url ? (
+                  <img
+                    src={book.cover_url}
+                    alt={`Cover of ${book.title}`}
+                    loading="lazy"
+                  />
+                ) : (
+                  <BookOpen
+                    size={28}
+                    aria-label="Cover unavailable"
+                  />
+                )}
+              </div>
+
+              <div className="recommendation-details">
+                <h3>{book.title}</h3>
+                <p className="recommendation-author">
+                  {book.author}
+                </p>
+                <p className="recommendation-reason">
+                  {book.reason}
+                </p>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      <p className="recommendation-privacy">
+        Based on book details only. Your journal stays private.
+      </p>
+    </aside>
+  );
+}
+
+export default RecommendationSidebar;

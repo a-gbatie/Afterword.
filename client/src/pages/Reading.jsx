@@ -1,6 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getBooks, updateBook, deleteBook } from "../services/api";
+
+import RecommendationSidebar from "../components/RecommendationSidebar";
+
 import "../styles/Reading.css";
 
 const tabs = [
@@ -295,8 +298,9 @@ function Reading() {
                   </Link>
                 ))}
               </div>
-
               <div className="reading-corner-shelf" />
+                
+              <RecommendationSidebar books={books} />
 
               <p>Currently reading books live here.</p>
             </div>
