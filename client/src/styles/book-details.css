@@ -1,0 +1,219 @@
+
+.discovery-page {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 54px 32px 100px;
+  color: #332f2a;
+}
+
+.discovery-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 38px;
+  color: #97644d;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+
+.discovery-hero {
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  align-items: start;
+  gap: 56px;
+}
+
+.discovery-cover {
+  display: grid;
+  place-items: center;
+  min-height: 350px;
+  background: #e4dccf;
+  border-radius: 8px;
+  overflow: hidden;
+  color: #887969;
+}
+
+.discovery-cover img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.discovery-eyebrow {
+  font-size: 0.7rem;
+  letter-spacing: 0.17em;
+  color: #97644d;
+  font-weight: 600;
+}
+
+.discovery-information h1 {
+  margin: 14px 0 8px;
+  font-family: Georgia, serif;
+  font-size: clamp(2rem, 3vw, 3rem);
+  font-weight: 500;
+}
+
+.discovery-author {
+  font-family: Georgia, serif;
+  font-size: 1.3rem;
+}
+
+.discovery-information > p {
+  color: #71675e;
+}
+
+.discovery-subjects {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 24px 0;
+}
+
+.discovery-subjects span {
+  padding: 7px 11px;
+  background: #ebe5da;
+  border-radius: 99px;
+  color: #756457;
+  font-size: 0.75rem;
+}
+
+.discovery-source {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #97644d;
+  font-size: 0.85rem;
+}
+
+.discovery-about,
+.discovery-actions {
+  margin-top: 48px;
+  padding-top: 30px;
+  border-top: 1px solid #dfd8cc;
+}
+
+.discovery-about h2,
+.discovery-actions h2 {
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 500;
+}
+
+.discovery-about p {
+  max-width: 760px;
+  line-height: 1.85;
+  white-space: pre-line;
+}
+
+.discovery-actions > p {
+  color: #746a61;
+  line-height: 1.6;
+}
+
+.discovery-buttons,
+.discovery-dialog-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 22px;
+}
+
+.discovery-buttons button,
+.discovery-dialog-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 42px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+}
+
+.discovery-primary {
+  background: #97644d;
+  border: 1px solid #97644d;
+  color: #fff;
+}
+
+.discovery-secondary {
+  background: #35332e;
+  border: 1px solid #35332e;
+  color: #fff;
+}
+
+.discovery-dismiss {
+  background: transparent;
+  border: 1px solid #cfc5b8;
+  color: #6b5a50;
+}
+
+.discovery-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: rgb(30 26 22 / 55%);
+}
+
+.discovery-dialog {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(100%, 460px);
+  padding: 28px;
+  background: #f8f5ee;
+  border-radius: 12px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 15%);
+}
+
+.discovery-dialog h2 {
+  margin: 0;
+  font-family: Georgia, serif;
+  font-size: 1.5rem;
+}
+
+.discovery-dialog p {
+  color: #71675e;
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.discovery-dialog label {
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.discovery-dialog select,
+.discovery-dialog textarea {
+  width: 100%;
+  padding: 11px;
+  border: 1px solid #d9d0c3;
+  border-radius: 6px;
+  background: #fff;
+  font: inherit;
+}
+
+.discovery-dialog-actions {
+  margin-top: 4px;
+}
+
+.discovery-dialog-actions button:first-child {
+  background: #97644d;
+  border: 1px solid #97644d;
+  color: white;
+}
+
+.discovery-dialog-actions button:last-child {
+  background: transparent;
+  border: 1px solid #cfc5b8;
+}
+
+.discovery-dialog-note {
+  margin: 0;
+  font-size: 0.72rem !important;
+}

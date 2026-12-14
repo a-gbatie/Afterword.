@@ -1,5 +1,5 @@
-
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { BookOpen, RefreshCw, Sparkles } from "lucide-react";
 
 import {
@@ -40,10 +40,7 @@ function RecommendationSidebar({ books = [] }) {
   const [error, setError] = useState("");
   const [refreshCount, setRefreshCount] = useState(0);
 
-  const preferences = useMemo(
-    () => getReadingPreferences(books),
-    [books]
-  );
+  const preferences = useMemo(() => getReadingPreferences(books), [books]);
 
   const favoriteAuthor = preferences.authors[0]?.name ?? "";
   const favoriteGenre = preferences.genres[0]?.name ?? "";
@@ -79,9 +76,7 @@ function RecommendationSidebar({ books = [] }) {
       }
 
       const results = await Promise.allSettled(
-        searches.map(({ type, value }) =>
-          getCachedResults(type, value)
-        )
+        searches.map(({ type, value }) => getCachedResults(type, value)),
       );
 
       if (!active) return;
@@ -107,13 +102,9 @@ function RecommendationSidebar({ books = [] }) {
 
       const filtered = filterExistingBooks(candidates, books);
 
-      const authorMatches = filtered.filter(
-        (book) => book.source === "author"
-      );
+      const authorMatches = filtered.filter((book) => book.source === "author");
 
-      const genreMatches = filtered.filter(
-        (book) => book.source === "genre"
-      );
+      const genreMatches = filtered.filter((book) => book.source === "genre");
 
       const selected = [];
 
@@ -151,15 +142,11 @@ function RecommendationSidebar({ books = [] }) {
 
   function handleRefresh() {
     if (favoriteAuthor) {
-      searchCache.delete(
-        `author:${normalizeText(favoriteAuthor)}`
-      );
+      searchCache.delete(`author:${normalizeText(favoriteAuthor)}`);
     }
 
     if (favoriteGenre) {
-      searchCache.delete(
-        `genre:${normalizeText(favoriteGenre)}`
-      );
+      searchCache.delete(`genre:${normalizeText(favoriteGenre)}`);
     }
 
     setRefreshCount((count) => count + 1);
@@ -191,8 +178,8 @@ function RecommendationSidebar({ books = [] }) {
 
       {!favoriteAuthor && !favoriteGenre ? (
         <p className="recommendation-message">
-          Add a few books to discover recommendations
-          personalized to your library.
+          Add a few books to discover recommendations personalized to your
+          library.
         </p>
       ) : loading ? (
         <p className="recommendation-message" role="status">
@@ -208,37 +195,44 @@ function RecommendationSidebar({ books = [] }) {
         </p>
       ) : (
         <div className="recommendation-list">
-          {recommendations.map((book) => (
-            <article
-              key={book.id}
-              className="recommendation-card"
-            >
-              <div className="recommendation-cover">
-                {book.cover_url ? (
-                  <img
-                    src={book.cover_url}
-                    alt={`Cover of ${book.title}`}
-                    loading="lazy"
-                  />
-                ) : (
-                  <BookOpen
-                    size={28}
-                    aria-label="Cover unavailable"
-                  />
-                )}
-              </div>
+          {recommendations.map((book) => {
+            const workId = book.id?.replace("/works/", "");
 
-              <div className="recommendation-details">
-                <h3>{book.title}</h3>
-                <p className="recommendation-author">
-                  {book.author}
-                </p>
-                <p className="recommendation-reason">
-                  {book.reason}
-                </p>
-              </div>
-            </article>
-          ))}
+            if (!/^OL\d+W$/.test(workId ?? "")) return null;
+
+            return (
+              <Link
+                key={book.id}
+                to={`/books/discover/${workId}`}
+                state={{
+                  author: book.author,
+                  cover_url: book.cover_url,
+                }}
+                className="recommendation-card recommendation-card-link"
+              >
+                <div className="recommendation-cover">
+                  {book.cover_url ? (
+                    <img
+                      src={book.cover_url}
+                      alt={`Cover of ${book.title}`}
+                      loading="lazy"
+                    />
+                  ) : (
+                    <BookOpen size={28} aria-hidden="true" />
+                  )}
+                </div>
+
+                <div className="recommendation-details">
+                  <h3>{book.title}</h3>
+                  <p className="recommendation-author">{book.author}</p>
+                  <p className="recommendation-reason">{book.reason}</p>
+                  <span className="recommendation-view">
+                    View book details →
+                  </span>
+                </div>
+              </Link>
+            );
+          })}
         </div>
       )}
 

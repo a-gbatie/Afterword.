@@ -7,8 +7,9 @@ import AddBook from "./pages/AddBook";
 import EditBook from "./pages/EditBook";
 import BookJournal from "./pages/BookJournal";
 import Reading from "./pages/Reading";
-import Layout from "./components/Layout";
+import BookDetails from "./pages/BookDetails";
 
+import Layout from "./components/Layout";
 import ProtectedRoute from "./components/ProtectedRoute";
 
 function App() {
@@ -24,6 +25,7 @@ function App() {
           <Route path="/books/new" element={<AddBook />} />
           <Route path="/books/:bookId/edit" element={<EditBook />} />
           <Route path="/books/:bookId/journal" element={<BookJournal />} />
+          <Route path="/books/discover/:workId" element={<BookDetails />} />
         </Route>
       </Route>
       <Route path="*" element={<Navigate to="/library" replace />} />
