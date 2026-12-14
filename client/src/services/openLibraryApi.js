@@ -1,12 +1,45 @@
-const OPEN_LIBRARY_URL = "https://openlibrary.org/search.json";
 
-function normalizeBook(book) {
-  const author = book.author_name?.[0] ?? "";
+const BROAD_GENRES = new Set([
+  "educational",
+  "education",
+  "general",
+  "literature",
+  "books",
+  "reading",
+  "fiction",
+  "nonfiction",
+  "non-fiction",
+]);
+
+function normalizeSearchText(value) {
+  return typeof value === "string"
+    ? value.trim().toLowerCase().replace(/\s+/g, " ")
+    : "";
+}
+
+function normalizeBook(book, preferredAuthor = "") {
+  const authors = Array.isArray(book.author_name)
+    ? book.author_name.filter(Boolean)
+    : [];
+
+  const matchingAuthor = authors.find(
+    (author) =>
+      normalizeSearchText(author) ===
+      normalizeSearchText(preferredAuthor)
+  );
+
+  const subjects = Array.isArray(book.subject)
+    ? book.subject.filter(
+        (subject) => typeof subject === "string"
+      )
+    : [];
 
   return {
     id: book.key,
     title: book.title ?? "",
-    author,
+    author: matchingAuthor ?? authors[0] ?? "",
+    authors,
+    subjects,
     cover_url: book.cover_i
       ? `https://covers.openlibrary.org/b/id/${book.cover_i}-M.jpg`
       : null,
@@ -14,20 +47,29 @@ function normalizeBook(book) {
   };
 }
 
-async function searchBooks(field, value, limit = 12) {
+async function searchBooks(field, value, limit = 20) {
   const query = value?.trim();
 
-  if (!query) {
+  if (!query) return [];
+
+  // Broad categories often produce unrelated suggestions.
+  if (
+    field === "subject" &&
+    BROAD_GENRES.has(normalizeSearchText(query))
+  ) {
     return [];
   }
 
   const params = new URLSearchParams({
     [field]: query,
-    fields: "key,title,author_name,cover_i,first_publish_year",
+    fields:
+      "key,title,author_name,cover_i,first_publish_year,subject",
     limit: String(Math.min(Math.max(limit, 1), 20)),
   });
 
-  const response = await fetch(`${OPEN_LIBRARY_URL}?${params}`);
+  const response = await fetch(
+    `https://openlibrary.org/search.json?${params}`
+  );
 
   if (!response.ok) {
     throw new Error("Could not load book recommendations.");
@@ -35,13 +77,41 @@ async function searchBooks(field, value, limit = 12) {
 
   const data = await response.json();
 
-  if (!Array.isArray(data.docs)) {
-    return [];
-  }
+  if (!Array.isArray(data.docs)) return [];
 
-  return data.docs
-    .map(normalizeBook)
-    .filter((book) => book.title && book.author);
+  const books = data.docs
+    .map((book) =>
+      normalizeBook(
+        book,
+        field === "author" ? query : ""
+      )
+    )
+    .filter((book) => {
+      if (!book.title || !book.author) return false;
+      if (!/^\/works\/OL\d+W$/.test(book.id ?? "")) {
+        return false;
+      }
+
+      if (field === "author") {
+        return book.authors.some(
+          (author) =>
+            normalizeSearchText(author) ===
+            normalizeSearchText(query)
+        );
+      }
+
+      if (field === "subject") {
+        return book.subjects.some(
+          (subject) =>
+            normalizeSearchText(subject) ===
+            normalizeSearchText(query)
+        );
+      }
+
+      return false;
+    });
+
+  return books;
 }
 
 export async function searchBooksByAuthor(author) {
@@ -51,6 +121,7 @@ export async function searchBooksByAuthor(author) {
 export async function searchBooksByGenre(genre) {
   return searchBooks("subject", genre);
 }
+
 
 export async function getBookDetails(workId) {
   const id = String(workId ?? "")

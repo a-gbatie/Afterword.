@@ -302,7 +302,7 @@ function RecommendationSidebar({ books = [] }) {
         </p>
       ) : recommendations.length === 0 ? (
         <p className="recommendation-message">
-          No new matches found yet. Try refreshing later.
+          We couldn't find a strong match yet. As your library grows, your recommendations will improve.
         </p>
       ) : (
         <div className="recommendation-list">
