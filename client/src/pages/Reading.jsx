@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { getBooks, updateBook, deleteBook } from "../services/api";
 
-import RecommendationSidebar from "../components/RecommendationSidebar";
+import NextChapterPanel from "../components/NextChapterPanel";
 
 import "../styles/Reading.css";
 
@@ -49,10 +49,6 @@ function Reading() {
     (book) => book.reading_status === activeTab,
   );
 
-  const readingBooks = books.filter(
-    (book) => book.reading_status === "reading",
-  );
-
   async function changeStatus(book, newStatus) {
     setUpdatingId(book.id);
     setError("");
@@ -88,8 +84,8 @@ function Reading() {
     setFinishDate("");
   }
 
-  async function handleFinishBook(event) {
-    event.preventDefault();
+  async function handleFinishBook(e) {
+    e.preventDefault();
 
     if (!finishingBook || !finishRating || !finishDate) {
       setError("Please enter a rating and finish date.");
@@ -282,27 +278,7 @@ function Reading() {
             <h2>Your Reading Corner</h2>
 
             <div className="reading-corner">
-              <div className="reading-corner-books">
-                {/* {readingBooks.slice(0, 6).map((book) => (
-                  <Link
-                    key={book.id}
-                    to={`/books/${book.id}/journal`}
-                    className="reading-corner-spine"
-                    style={{
-                      backgroundColor: book.spine_color || "#97644D",
-                    }}
-                    title={book.title}
-                    aria-label={`Open journal for ${book.title}`}
-                  >
-                    <span>{book.title}</span>
-                  </Link>
-                ))} */}
-              </div>
-              {/* <div className="reading-corner-shelf" /> */}
-                
-              <RecommendationSidebar books={books} />
-
-              {/* <p>Currently reading books live here.</p> */}
+              <NextChapterPanel books={books} />
             </div>
 
             <div className="reading-how-it-works">
@@ -336,7 +312,7 @@ function Reading() {
               <select
                 id="finish-rating"
                 value={finishRating}
-                onChange={(event) => setFinishRating(event.target.value)}
+                onChange={(e) => setFinishRating(e.target.value)}
                 required
               >
                 <option value="">Select a rating</option>
@@ -352,7 +328,7 @@ function Reading() {
                 id="finish-date"
                 type="date"
                 value={finishDate}
-                onChange={(event) => setFinishDate(event.target.value)}
+                onChange={(e) => setFinishDate(e.target.value)}
                 max={new Date().toLocaleDateString("en-CA")}
                 required
               />

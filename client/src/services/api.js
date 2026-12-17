@@ -53,7 +53,7 @@ export async function getCurrentUser(token) {
 export async function getBooksPage(page = 1, perPage = 10) {
   const token = sessionStorage.getItem("access_token");
 
-  const response = await fetch(
+  const res = await fetch(
     `${API_BASE_URL}/books?page=${page}&per_page=${perPage}`,
     {
       headers: {
@@ -62,9 +62,9 @@ export async function getBooksPage(page = 1, perPage = 10) {
     },
   );
 
-  const data = await response.json();
+  const data = await res.json();
 
-  if (!response.ok) {
+  if (!res.ok) {
     throw new Error(data.error || data.msg || "Unable to load books.");
   }
 

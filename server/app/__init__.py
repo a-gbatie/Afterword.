@@ -7,6 +7,7 @@ from app import models
 from app.routes.auth import auth_bp
 from app.routes.books import books_bp
 from app.routes.sections import sections_bp
+from app.routes.ai import ai_bp
 
 
 def create_app(config_overrides=None):
@@ -26,6 +27,7 @@ def create_app(config_overrides=None):
   app.register_blueprint(auth_bp)
   app.register_blueprint(books_bp)
   app.register_blueprint(sections_bp)
+  app.register_blueprint(ai_bp)
 
   # Allow requests from our React development server
   CORS(app, resources={r"/api/*": {'origins': ['http://localhost:5173']}})

@@ -67,15 +67,15 @@ async function searchBooks(field, value, limit = 20) {
     limit: String(Math.min(Math.max(limit, 1), 20)),
   });
 
-  const response = await fetch(
+  const res = await fetch(
     `https://openlibrary.org/search.json?${params}`
   );
 
-  if (!response.ok) {
+  if (!res.ok) {
     throw new Error("Could not load book recommendations.");
   }
 
-  const data = await response.json();
+  const data = await res.json();
 
   if (!Array.isArray(data.docs)) return [];
 
@@ -133,19 +133,19 @@ export async function getBookDetails(workId) {
     throw new Error("Invalid book identifier.");
   }
 
-  const response = await fetch(
+  const res = await fetch(
     `https://openlibrary.org/works/${id}.json`
   );
 
-  if (!response.ok) {
-    if (response.status === 404) {
+  if (!res.ok) {
+    if (res.status === 404) {
       throw new Error("This book could not be found.");
     }
 
     throw new Error("Unable to load book details.");
   }
 
-  const data = await response.json();
+  const data = await res.json();
 
   const description =
     typeof data.description === "string"
@@ -186,13 +186,13 @@ async function getAuthorNames(authors = []) {
   const names = await Promise.all(
     keys.map(async (key) => {
       try {
-        const response = await fetch(
+        const res = await fetch(
           `https://openlibrary.org${key}.json`
         );
 
-        if (!response.ok) return null;
+        if (!res.ok) return null;
 
-        const author = await response.json();
+        const author = await res.json();
         return author.name ?? null;
       } catch {
         return null;
@@ -214,7 +214,7 @@ export async function getDiscoveryDetails(workId) {
     getBookDetails(id),
     fetch(`https://openlibrary.org/works/${id}.json`),
     fetch(`https://openlibrary.org/works/${id}/ratings.json`)
-      .then((response) => response.ok ? response.json() : null)
+      .then((res) => res.ok ? res.json() : null)
       .catch(() => null),
   ]);
 

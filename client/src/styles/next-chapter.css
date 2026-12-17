@@ -1,0 +1,66 @@
+
+.next-chapter-panel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+}
+
+.next-chapter-tabs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  margin-bottom: 14px;
+  border: 1px solid #dfd8cb;
+  border-radius: 9px;
+  background: #eae3d8;
+}
+
+.next-chapter-tabs button {
+  min-width: 0;
+  padding: 10px 5px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: #71665b;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease;
+}
+
+.next-chapter-tabs button:hover {
+  color: #97644d;
+}
+
+.next-chapter-tabs button[aria-pressed="true"] {
+  background: #fffdf9;
+  color: #97644d;
+  box-shadow: 0 2px 5px rgba(57, 45, 34, 0.08);
+}
+
+.next-chapter-tabs button:focus-visible {
+  outline: 2px solid #97644d;
+  outline-offset: 2px;
+}
+
+.next-chapter-panel .recommendation-sidebar,
+.next-chapter-panel .ai-panel {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  margin-top: 0;
+}
+
+.next-chapter-panel .recommendation-details,
+.next-chapter-panel .ai-panel {
+  overflow-wrap: anywhere;
+}
+
+.next-chapter-panel .recommendation-sidebar,
+.next-chapter-panel .ai-panel {
+  border-radius: 10px;
+}

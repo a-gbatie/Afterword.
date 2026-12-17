@@ -168,41 +168,6 @@
   text-align: center;
 }
 
-.reading-corner-books {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 9px;
-  min-height: 160px;
-}
-
-.reading-corner-spine {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  width: 48px;
-  height: 125px;
-  padding: 5px;
-  border-radius: 3px 3px 0 0;
-  color: white;
-  text-decoration: none;
-  writing-mode: vertical-rl;
-  font-family: var(--font-heading);
-  font-size: 14px;
-  overflow: hidden;
-}
-
-.reading-corner-shelf {
-  height: 12px;
-  background: #ae8868;
-}
-
-.reading-corner > p {
-  margin: 18px 0 0;
-  color: var(--color-taupe);
-  font-size: 12px;
-}
-
 .reading-how-it-works {
   margin-top: 20px;
   padding: 24px;

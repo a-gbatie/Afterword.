@@ -1,0 +1,150 @@
+
+.ai-panel {
+  margin-top: 24px;
+  padding: 24px;
+  border: 1px solid #dfd8cb;
+  border-radius: 12px;
+  background: #f8f5ee;
+  color: #332f2a;
+}
+
+.ai-panel-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: #97644d;
+}
+
+.ai-panel-heading h2,
+.ai-panel-result h3 {
+  margin: 0;
+  font-family: var(--font-heading, Georgia, serif);
+  font-weight: 500;
+}
+
+.ai-panel-heading h2 {
+  color: #332f2a;
+  font-size: 23px;
+}
+
+.ai-panel-description,
+.ai-panel-privacy,
+.ai-journal-picker p {
+  color: #74695e;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.ai-panel form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.ai-panel form > label:not(.ai-panel-checkbox) {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.ai-panel textarea,
+.ai-panel select {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d9d0c3;
+  border-radius: 6px;
+  background: #fffdf9;
+  color: #332f2a;
+  font: inherit;
+  font-size: 13px;
+}
+
+.ai-panel textarea:focus,
+.ai-panel select:focus {
+  outline: 2px solid #97644d;
+  outline-offset: 2px;
+}
+
+.ai-panel-checkbox {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ai-panel-checkbox input {
+  accent-color: #97644d;
+}
+
+.ai-journal-picker {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid #e4dbcf;
+  border-radius: 8px;
+}
+
+.ai-panel button[type="submit"] {
+  align-self: flex-start;
+  padding: 11px 20px;
+  border: none;
+  border-radius: 5px;
+  background: #97644d;
+  color: white;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.ai-panel button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.ai-panel-result {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid #dfd8cb;
+}
+
+.ai-panel-result p {
+  white-space: pre-wrap;
+  line-height: 1.7;
+  font-size: 14px;
+}
+
+.ai-panel-result small,
+.ai-panel-error {
+  color: #97644d;
+  font-size: 12px;
+}
+
+.ai-selected-sections {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid #dfd8cb;
+}
+
+.ai-selected-section {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.ai-selected-section button {
+  flex-shrink: 0;
+  border: none;
+  background: transparent;
+  color: #97644d;
+  font: inherit;
+  font-size: 12px;
+  text-decoration: underline;
+  cursor: pointer;
+}
