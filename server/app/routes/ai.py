@@ -1,7 +1,7 @@
 
 import os
 
-from flask import Blueprint, jsonify, request
+from flask import Blueprint, jsonify, request, current_app
 from flask_jwt_extended import get_jwt_identity, jwt_required
 from openai import OpenAI
 
@@ -126,7 +126,13 @@ def generate_recommendations():
       "used_journal": bool(section_ids),
     }), 200
 
-  except Exception:
+  except Exception as exc:
+    current_app.logger.error(
+      "AI request failed: %s (status=%s)",
+      type(exc).__name__,
+      getattr(exc, "status_code", None),
+    )
+
     return jsonify({
       "error": "Recommendations are unavailable right now."
     }), 502
