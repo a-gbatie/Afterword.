@@ -12,6 +12,7 @@ flask-cors = "*"
 marshmallow = "*"
 python-dotenv = "*"
 psycopg = {extras = ["binary"], version = "*"}
+openai = "*"
 
 [dev-packages]
 pytest = "*"
