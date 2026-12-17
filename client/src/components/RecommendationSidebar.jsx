@@ -11,6 +11,7 @@ import {
 import {
   searchBooksByAuthor,
   searchBooksByGenre,
+  getTrendingBooks,
 } from "../services/openLibraryApi";
 
 import { useAuth } from "../hooks/useAuth";
@@ -117,15 +118,50 @@ function RecommendationSidebar({ books = [] }) {
     let active = true;
 
     async function loadRecommendations() {
-      if (!recommendationsEnabled || (!favoriteAuthor && !favoriteGenre)) {
-        setRecommendations([]);
-        setError("");
-        setLoading(false);
+      setLoading(true);
+      setError("");
+
+      if (!recommendationsEnabled) {
+        try {
+          const trending = await getTrendingBooks();
+
+          if (!active) return;
+
+          const available = filterExistingBooks(trending, books).filter(
+            (book) => {
+              const workId = book.id?.replace("/works/", "");
+
+              return !savedPreferences.dismissedWorkIds.includes(workId);
+            },
+          );
+
+          const start = available.length
+            ? (refreshCount * MAX_RECOMMENDATIONS) % available.length
+            : 0;
+
+          const rotated = [
+            ...available.slice(start),
+            ...available.slice(0, start),
+          ];
+
+          setRecommendations(rotated.slice(0, MAX_RECOMMENDATIONS));
+        } catch {
+          if (!active) return;
+
+          setRecommendations([]);
+          setError("Could not load recommended books. Please try again.");
+        } finally {
+          if (active) setLoading(false);
+        }
+
         return;
       }
 
-      setLoading(true);
-      setError("");
+      if (!favoriteAuthor && !favoriteGenre) {
+        setRecommendations([]);
+        setLoading(false);
+        return;
+      }
 
       const searches = [];
 
@@ -250,7 +286,7 @@ function RecommendationSidebar({ books = [] }) {
           type="button"
           className="recommendation-refresh"
           onClick={handleRefresh}
-          disabled={loading || (!favoriteAuthor && !favoriteGenre)}
+          disabled={loading}
           aria-label="Refresh book recommendations"
           title="Refresh recommendations"
         >
@@ -259,7 +295,9 @@ function RecommendationSidebar({ books = [] }) {
       </div>
 
       <p className="recommendation-description">
-        A few books inspired by your reading history.
+        {recommendationsEnabled
+          ? "Books inspired by your reading history."
+          : "Discover books trending with readers."}
       </p>
 
       <div className="recommendation-preferences">
@@ -283,14 +321,9 @@ function RecommendationSidebar({ books = [] }) {
           </p>
         </details>
       </div>
-      {!recommendationsEnabled ? (
+      {!recommendationsEnabled && !favoriteAuthor && !favoriteGenre ? (
         <p className="recommendation-message">
           Turn on recommendations to discover books inspired by your library.
-        </p>
-      ) : !favoriteAuthor && !favoriteGenre ? (
-        <p className="recommendation-message">
-          Add a few books to discover recommendations personalized to your
-          library.
         </p>
       ) : loading ? (
         <p className="recommendation-message" role="status">
@@ -302,7 +335,9 @@ function RecommendationSidebar({ books = [] }) {
         </p>
       ) : recommendations.length === 0 ? (
         <p className="recommendation-message">
-          We couldn't find a strong match yet. As your library grows, your recommendations will improve.
+          {recommendationsEnabled
+            ? "We couldn't find a strong match yet."
+            : "No books available right now. Try refreshing."}
         </p>
       ) : (
         <div className="recommendation-list">

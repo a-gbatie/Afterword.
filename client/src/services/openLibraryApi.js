@@ -234,3 +234,45 @@ export async function getDiscoveryDetails(workId) {
   };
 }
 
+export async function getTrendingBooks() {
+  const res = await fetch(
+    "https://openlibrary.org/trending/daily.json?limit=50"
+  );
+
+  if (!res.ok) {
+    throw new Error("Could not load trending books.");
+  }
+
+  const data = await res.json();
+
+  if (!Array.isArray(data.works)) {
+    throw new Error("Unexpected trending books res.");
+  }
+
+  return data.works
+    .map((work) => {
+      const author =
+        work.author_name?.[0] ??
+        work.authors?.[0]?.name ??
+        "";
+
+      const coverId = work.cover_i;
+
+      return {
+        id: work.key,
+        title: work.title ?? "",
+        author,
+        cover_url: coverId
+          ? `https://covers.openlibrary.org/b/id/${coverId}-M.jpg`
+          : null,
+        reason: "Trending with Open Library readers.",
+        source: "trending",
+      };
+    })
+    .filter(
+      (book) =>
+        /^\/works\/OL\d+W$/.test(book.id ?? "") &&
+        book.title &&
+        book.author
+    );
+}
