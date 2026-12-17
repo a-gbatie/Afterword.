@@ -276,3 +276,54 @@ export async function getTrendingBooks() {
         book.author
     );
 }
+
+export async function findRecommendedBook(title, author) {
+  const normalize = (value) =>
+    String(value ?? "")
+      .normalize("NFKC")
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}]+/gu, " ")
+      .trim()
+      .replace(/\s+/g, " ");
+
+  if (!title?.trim() || !author?.trim()) {
+    return null;
+  }
+
+  const params = new URLSearchParams({
+    title: title.trim(),
+    author: author.trim(),
+    fields: "key,title,author_name,cover_i",
+    limit: "15",
+  });
+
+  const res = await fetch(
+    `https://openlibrary.org/search.json?${params}`
+  );
+
+  if (!res.ok) {
+    throw new Error("Book catalog search failed.");
+  }
+
+  const data = await res.json();
+
+  const matchingBook = (data.docs ?? []).find(
+    (book) =>
+      /^\/works\/OL\d+W$/.test(book.key ?? "") &&
+      normalize(book.title) === normalize(title) &&
+      (book.author_name ?? []).some(
+        (name) => normalize(name) === normalize(author)
+      )
+  );
+
+  if (!matchingBook) return null;
+
+  return {
+    id: matchingBook.key,
+    title: matchingBook.title,
+    author,
+    cover_url: matchingBook.cover_i
+      ? `https://covers.openlibrary.org/b/id/${matchingBook.cover_i}-M.jpg`
+      : null,
+  };
+}

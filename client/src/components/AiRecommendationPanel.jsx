@@ -1,6 +1,8 @@
-
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import { Sparkles } from "lucide-react";
+
+import { findRecommendedBook } from "../services/openLibraryApi";
 
 import "../styles/ai-recommendations.css";
 
@@ -18,7 +20,7 @@ function AiRecommendationPanel({ books = [] }) {
   const [loadingSections, setLoadingSections] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const [result, setResult] = useState("");
+  const [result, setResult] = useState([]);
   const [error, setError] = useState("");
   const [sectionError, setSectionError] = useState("");
 
@@ -32,7 +34,7 @@ function AiRecommendationPanel({ books = [] }) {
         bookTitle:
           books.find((book) => String(book.id) === bookId)?.title ||
           "Unknown book",
-      }))
+      })),
     )
     .filter((section) => selectedSectionIds.includes(section.id));
 
@@ -47,19 +49,14 @@ function AiRecommendationPanel({ books = [] }) {
     try {
       const token = sessionStorage.getItem("access_token");
 
-      const res = await fetch(
-        `${API_BASE_URL}/api/books/${bookId}/sections`,
-        {
-          headers: {
-            Authorization: `Bearer ${token}`,
-          },
-        }
-      );
+      const res = await fetch(`${API_BASE_URL}/api/books/${bookId}/sections`, {
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
 
       if (!res.ok) {
-        throw new Error(
-          `Unable to load journal sections (${res.status}).`
-        );
+        throw new Error(`Unable to load journal sections (${res.status}).`);
       }
 
       const data = await res.json();
@@ -99,7 +96,7 @@ function AiRecommendationPanel({ books = [] }) {
 
   function removeSection(sectionId) {
     setSelectedSectionIds((current) =>
-      current.filter((id) => id !== sectionId)
+      current.filter((id) => id !== sectionId),
     );
   }
 
@@ -107,36 +104,56 @@ function AiRecommendationPanel({ books = [] }) {
     e.preventDefault();
 
     setError("");
-    setResult("");
+    setResult([]);
     setLoading(true);
 
     try {
       const token = sessionStorage.getItem("access_token");
 
-      const res = await fetch(
-        `${API_BASE_URL}/api/ai/recommendations`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${token}`,
-          },
-          body: JSON.stringify({
-            prompt: prompt.trim(),
-            section_ids: shareJournal ? selectedSectionIds : [],
-          }),
-        }
-      );
+      const res = await fetch(`${API_BASE_URL}/api/ai/recommendations`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          prompt: prompt.trim(),
+          section_ids: shareJournal ? selectedSectionIds : [],
+        }),
+      });
 
       const data = await res.json();
 
       if (!res.ok) {
-        throw new Error(
-          data.error || "Could not get recommendations."
-        );
+        throw new Error(data.error || "Could not get recommendations.");
       }
 
-      setResult(data.recommendations);
+      if (!Array.isArray(data.recommendations)) {
+        throw new Error("Unexpected AI recommendation response.");
+      }
+
+      const resolved = await Promise.all(
+        data.recommendations.map(async (suggestion) => {
+          try {
+            const catalogBook = await findRecommendedBook(
+              suggestion.title,
+              suggestion.author,
+            );
+
+            return {
+              ...suggestion,
+              catalogBook,
+            };
+          } catch {
+            return {
+              ...suggestion,
+              catalogBook: null,
+            };
+          }
+        }),
+      );
+
+      setResult(resolved);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -152,13 +169,12 @@ function AiRecommendationPanel({ books = [] }) {
       </div>
 
       <p className="ai-panel-description">
-        Find a book inspired by your reading history and what you're in the mood for.
+        Find a book inspired by your reading history and what you're in the mood
+        for.
       </p>
 
       <form onSubmit={handleSubmit}>
-        <label htmlFor="ai-request">
-          What would you like to read next?
-        </label>
+        <label htmlFor="ai-request">What would you like to read next?</label>
 
         <textarea
           id="ai-request"
@@ -188,19 +204,16 @@ function AiRecommendationPanel({ books = [] }) {
         {shareJournal && (
           <div className="ai-journal-picker">
             <p>
-              Select up to five reflections you'd like to share. Only those sections will be shared.
+              Select up to five reflections you'd like to share. Only those
+              sections will be shared.
             </p>
 
-            <label htmlFor="ai-book-select">
-              Choose a book
-            </label>
+            <label htmlFor="ai-book-select">Choose a book</label>
 
             <select
               id="ai-book-select"
               value={selectedBookId}
-              onChange={(e) =>
-                chooseBook(e.target.value)
-              }
+              onChange={(e) => chooseBook(e.target.value)}
             >
               <option value="">Select a book</option>
               {books.map((book) => (
@@ -210,9 +223,7 @@ function AiRecommendationPanel({ books = [] }) {
               ))}
             </select>
 
-            {loadingSections && (
-              <p role="status">Loading sections...</p>
-            )}
+            {loadingSections && <p role="status">Loading sections...</p>}
 
             {sectionError && (
               <p role="alert" className="ai-panel-error">
@@ -223,26 +234,15 @@ function AiRecommendationPanel({ books = [] }) {
             {!loadingSections &&
               selectedBookId &&
               currentSections.length === 0 &&
-              !sectionError && (
-                <p>
-                  No journal sections found for this book.
-                </p>
-              )}
+              !sectionError && <p>No journal sections found for this book.</p>}
 
             {!loadingSections &&
               currentSections.map((section) => (
-                <label
-                  className="ai-panel-checkbox"
-                  key={section.id}
-                >
+                <label className="ai-panel-checkbox" key={section.id}>
                   <input
                     type="checkbox"
-                    checked={selectedSectionIds.includes(
-                      section.id
-                    )}
-                    onChange={() =>
-                      toggleSection(section.id)
-                    }
+                    checked={selectedSectionIds.includes(section.id)}
+                    onChange={() => toggleSection(section.id)}
                     disabled={
                       !selectedSectionIds.includes(section.id) &&
                       selectedSectionIds.length >= 5
@@ -254,17 +254,10 @@ function AiRecommendationPanel({ books = [] }) {
 
             {selectedSections.length > 0 && (
               <div className="ai-selected-sections">
-                <p>
-                  Selected reflections:
-                  {" "}
-                  {selectedSectionIds.length}/5
-                </p>
+                <p>Selected reflections: {selectedSectionIds.length}/5</p>
 
                 {selectedSections.map((section) => (
-                  <div
-                    key={section.id}
-                    className="ai-selected-section"
-                  >
+                  <div key={section.id} className="ai-selected-section">
                     <span>
                       <strong>{section.bookTitle}</strong>
                       {" — "}
@@ -273,9 +266,7 @@ function AiRecommendationPanel({ books = [] }) {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        removeSection(section.id)
-                      }
+                      onClick={() => removeSection(section.id)}
                       aria-label={`Remove ${section.title}`}
                     >
                       Remove
@@ -288,19 +279,13 @@ function AiRecommendationPanel({ books = [] }) {
         )}
 
         <p className="ai-panel-privacy">
-          When you submit, your request and reading history
-          are sent to an external AI provider.
-          Only the journal sections you've selected
-          will be included.
+          When you submit, your request and reading history are sent to an
+          external AI provider. Only the journal sections you've selected will
+          be included.
         </p>
 
-        <button
-          type="submit"
-          disabled={loading || !prompt.trim()}
-        >
-          {loading
-            ? "Finding your next read..."
-            : "Get Recommendations"}
+        <button type="submit" disabled={loading || !prompt.trim()}>
+          {loading ? "Finding your next read..." : "Get Recommendations"}
         </button>
       </form>
 
@@ -310,18 +295,75 @@ function AiRecommendationPanel({ books = [] }) {
         </p>
       )}
 
-      {result && (
-        <div
-          className="ai-panel-result"
-          aria-live="polite"
-        >
+      {result.length > 0 && (
+        <div className="ai-panel-result" aria-live="polite">
           <h3>Your Next Chapter</h3>
-          <p>{result}</p>
 
-          <small>
-            AI suggestions may contain inaccurate book details.
-            Verify titles before adding them to your library.
-          </small>
+          <div className="recommendation-list">
+            {result.map((suggestion, index) => {
+              const book = suggestion.catalogBook;
+              const workId = book?.id?.replace("/works/", "");
+
+              const content = (
+                <>
+                  <div className="recommendation-cover">
+                    {book?.cover_url ? (
+                      <img
+                        src={book.cover_url}
+                        alt={`Cover of ${book.title}`}
+                        loading="lazy"
+                      />
+                    ) : (
+                      <BookOpen size={28} aria-hidden="true" />
+                    )}
+                  </div>
+
+                  <div className="recommendation-details">
+                    <h4>{book?.title || suggestion.title}</h4>
+
+                    <p className="recommendation-author">{suggestion.author}</p>
+
+                    <p className="recommendation-reason">{suggestion.reason}</p>
+
+                    {book ? (
+                      <span className="recommendation-view">
+                        View book details →
+                      </span>
+                    ) : (
+                      <span className="ai-book-unverified">
+                        Book not verified in catalog
+                      </span>
+                    )}
+                  </div>
+                </>
+              );
+
+              return book && /^OL\d+W$/.test(workId ?? "") ? (
+                <Link
+                  key={`${index}-${suggestion.title}`}
+                  to={`/books/discover/${workId}`}
+                  state={{
+                    author: book.author,
+                    cover_url: book.cover_url,
+                  }}
+                  className="recommendation-card recommendation-card-link"
+                >
+                  {content}
+                </Link>
+              ) : (
+                <article
+                  key={`${index}-${suggestion.title}`}
+                  className="recommendation-card"
+                >
+                  {content}
+                </article>
+              );
+            })}
+          </div>
+
+          <p className="ai-result-note">
+            Recommendations are inspired by your request and reading history.
+          </p>
         </div>
       )}
     </section>

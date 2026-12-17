@@ -148,3 +148,49 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.ai-panel-result .recommendation-list {
+  margin-top: 18px;
+}
+
+.ai-panel-result .recommendation-card {
+  text-decoration: none;
+  color: inherit;
+}
+
+.ai-panel-result .recommendation-details h4 {
+  margin: 0 0 5px;
+  color: #332f2a;
+  font-family: var(--font-heading, Georgia, serif);
+  font-size: 0.98rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.ai-panel-result .recommendation-card-link:hover h4 {
+  color: #97644d;
+  text-decoration: underline;
+}
+
+.ai-panel-result .recommendation-reason {
+  margin-top: 8px;
+  color: #886a56;
+  line-height: 1.6;
+}
+
+.ai-book-unverified {
+  display: block;
+  margin-top: 8px;
+  color: #887b70;
+  font-size: 11px;
+  font-style: italic;
+}
+
+.ai-result-note {
+  margin-top: 18px;
+  padding-top: 12px;
+  border-top: 1px solid #e5ddd1;
+  color: #80766b;
+  font-size: 11px;
+  line-height: 1.6;
+}
