@@ -5,7 +5,7 @@ import { sortBooks } from "../utils/bookSorting";
 
 import FinishedBookshelf from "./FinishedBookshelf";
 
-import "../styles/ReadingRoom.css";
+import "../styles/reading-room.css";
 
 function ReadingRoom({ books }) {
   const [sortBy, setSortBy] = useState(

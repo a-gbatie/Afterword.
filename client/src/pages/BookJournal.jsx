@@ -10,7 +10,7 @@ import {
   reorderSections,
 } from '../services/api';
 
-import '../styles/Journal.css';
+import '../styles/journal.css';
 
 function BookJournal() {
   const { bookId } = useParams();

@@ -65,7 +65,7 @@ function Register() {
         </p>
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <label htmlFor="username">Username:</label>
+          <label htmlFor="username">Username</label>
           <input
             id="username"
             name="username"
@@ -78,7 +78,7 @@ function Register() {
             required
           />
 
-          <label htmlFor="email">Email Address:</label>
+          <label htmlFor="email">Email Address</label>
           <input
             id="email"
             name="email"
@@ -89,7 +89,7 @@ function Register() {
             required
           />
 
-          <label htmlFor="password">Password:</label>
+          <label htmlFor="password">Password</label>
           <input
             id="password"
             name="password"

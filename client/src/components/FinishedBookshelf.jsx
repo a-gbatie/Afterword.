@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
 
-import "../styles/Bookshelf.css";
+import "../styles/bookshelf.css";
 
 const ARRANGEMENTS = ["upright", "stacked", "leaning"];
 

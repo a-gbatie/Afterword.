@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { getBooks } from "../services/api";
 import ReadingRoom from "../components/ReadingRoom";
 
-import "../styles/Library.css";
+import "../styles/library.css";
 
 function Library() {
   const [books, setBooks] = useState([]);

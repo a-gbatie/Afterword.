@@ -51,7 +51,7 @@ function Login() {
         </p>
 
         <form onSubmit={handleSubmit} className="auth-form">
-          <label htmlFor="email">Email Address:</label>
+          <label htmlFor="email">Email Address</label>
           <input
             id="email"
             name="email"
@@ -62,7 +62,7 @@ function Login() {
             required
           />
 
-          <label htmlFor="password">Password:</label>
+          <label htmlFor="password">Password</label>
           <input
             id="password"
             name="password"

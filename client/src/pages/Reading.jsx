@@ -4,7 +4,7 @@ import { getBooks, updateBook, deleteBook } from "../services/api";
 
 import NextChapterPanel from "../components/NextChapterPanel";
 
-import "../styles/Reading.css";
+import "../styles/reading.css";
 
 const tabs = [
   { value: "reading", label: "Currently Reading" },
