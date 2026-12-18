@@ -201,7 +201,7 @@
   background: white;
 }
 
-.journal-add-section button[type='submit'],
+.journal-add-section button[type="submit"],
 .journal-edit-form button:not(.journal-secondary-button) {
   align-self: flex-start;
   padding: 12px 22px;

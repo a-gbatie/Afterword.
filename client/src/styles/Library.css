@@ -10,14 +10,14 @@
   color: var(--color-ink);
 }
 
-.library-page > [role='status'],
-.library-page > [role='alert'] {
+.library-page > [role="status"],
+.library-page > [role="alert"] {
   max-width: 1120px;
   margin: 48px auto;
   padding: 24px;
   font-size: 15px;
 }
 
-.library-page > [role='alert'] {
+.library-page > [role="alert"] {
   color: #a12d2d;
 }

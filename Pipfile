@@ -17,6 +17,7 @@ openai = "*"
 [dev-packages]
 pytest = "*"
 pytest-flask = "*"
+black = "*"
 
 [requires]
 python_version = "3.15"

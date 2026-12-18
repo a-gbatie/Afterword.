@@ -1,4 +1,3 @@
-
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { useAuth } from "../hooks/useAuth";
@@ -24,13 +23,9 @@ function loadArrangements(userId) {
   if (userId == null) return {};
 
   try {
-    const saved = JSON.parse(
-      localStorage.getItem(storageKey(userId)) || "{}"
-    );
+    const saved = JSON.parse(localStorage.getItem(storageKey(userId)) || "{}");
 
-    return saved &&
-      typeof saved === "object" &&
-      !Array.isArray(saved)
+    return saved && typeof saved === "object" && !Array.isArray(saved)
       ? saved
       : {};
   } catch {
@@ -53,21 +48,16 @@ function createShelves(books, arrangements) {
     const arrangement = getArrangement(arrangements, book.id);
     const width = BOOK_WIDTHS[arrangement];
 
-    const requiredWidth =
-      width + (currentShelf.length > 0 ? BOOK_GAP : 0);
+    const requiredWidth = width + (currentShelf.length > 0 ? BOOK_GAP : 0);
 
-    if (
-      currentShelf.length > 0 &&
-      usedWidth + requiredWidth > SHELF_WIDTH
-    ) {
+    if (currentShelf.length > 0 && usedWidth + requiredWidth > SHELF_WIDTH) {
       shelves.push(currentShelf);
       currentShelf = [];
       usedWidth = 0;
     }
 
     currentShelf.push({ book, arrangement });
-    usedWidth +=
-      width + (currentShelf.length > 1 ? BOOK_GAP : 0);
+    usedWidth += width + (currentShelf.length > 1 ? BOOK_GAP : 0);
   }
 
   if (currentShelf.length > 0) {
@@ -83,13 +73,9 @@ function createShelves(books, arrangements) {
 
 function BookSpine({ book, arrangement, onArrange }) {
   const nextArrangement =
-    ARRANGEMENTS[
-      (ARRANGEMENTS.indexOf(arrangement) + 1) %
-        ARRANGEMENTS.length
-    ];
+    ARRANGEMENTS[(ARRANGEMENTS.indexOf(arrangement) + 1) % ARRANGEMENTS.length];
 
-  const arrangeLabel =
-    `Change ${book.title} from ${arrangement} to ${nextArrangement}`;
+  const arrangeLabel = `Change ${book.title} from ${arrangement} to ${nextArrangement}`;
 
   return (
     <div
@@ -112,9 +98,7 @@ function BookSpine({ book, arrangement, onArrange }) {
         aria-label={`Open journal for ${book.title}`}
         title={`${book.title} — Open Journal`}
       >
-        <span className="bookshelf-book-title">
-          {book.title}
-        </span>
+        <span className="bookshelf-book-title">{book.title}</span>
       </Link>
 
       <button
@@ -142,7 +126,7 @@ function FinishedBookshelf({ books = [] }) {
       : loadArrangements(user?.id);
 
   const finishedBooks = books.filter(
-    (book) => book.reading_status === "finished"
+    (book) => book.reading_status === "finished",
   );
 
   const shelves = createShelves(finishedBooks, arrangements);
@@ -153,10 +137,7 @@ function FinishedBookshelf({ books = [] }) {
     const current = getArrangement(arrangements, bookId);
 
     const next =
-      ARRANGEMENTS[
-        (ARRANGEMENTS.indexOf(current) + 1) %
-          ARRANGEMENTS.length
-      ];
+      ARRANGEMENTS[(ARRANGEMENTS.indexOf(current) + 1) % ARRANGEMENTS.length];
 
     const updated = {
       ...arrangements,
@@ -169,20 +150,14 @@ function FinishedBookshelf({ books = [] }) {
     });
 
     try {
-      localStorage.setItem(
-        storageKey(user.id),
-        JSON.stringify(updated)
-      );
+      localStorage.setItem(storageKey(user.id), JSON.stringify(updated));
     } catch {
-      console.warn("Failed to cache user data to localStorage.")
+      console.warn("Failed to cache user data to localStorage.");
     }
   }
 
   return (
-    <section
-      className="bookshelf-section"
-      aria-label="Finished books"
-    >
+    <section className="bookshelf-section" aria-label="Finished books">
       <div className="bookshelf-heading">
         <h2>Your Bookshelf</h2>
         <p>
@@ -191,10 +166,7 @@ function FinishedBookshelf({ books = [] }) {
         </p>
       </div>
 
-      <div
-        className="bookshelf"
-        aria-label="Virtual bookshelf"
-      >
+      <div className="bookshelf" aria-label="Virtual bookshelf">
         {shelves.map((shelf, shelfIndex) => (
           <div className="bookshelf-row" key={shelfIndex}>
             <div className="bookshelf-books">
@@ -212,10 +184,7 @@ function FinishedBookshelf({ books = [] }) {
               ))}
             </div>
 
-            <div
-              className="bookshelf-shelf"
-              aria-hidden="true"
-            />
+            <div className="bookshelf-shelf" aria-hidden="true" />
           </div>
         ))}
       </div>

@@ -1,6 +1,5 @@
-
-import { NavLink, Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../hooks/useAuth';
+import { NavLink, Link, useNavigate } from "react-router-dom";
+import { useAuth } from "../hooks/useAuth";
 
 function Header() {
   const { logout } = useAuth();
@@ -8,7 +7,7 @@ function Header() {
 
   function handleLogout() {
     logout();
-    navigate('/login', { replace: true });
+    navigate("/login", { replace: true });
   }
 
   return (
@@ -22,7 +21,7 @@ function Header() {
           to="/library"
           end
           className={({ isActive }) =>
-            isActive ? 'app-nav-link active' : 'app-nav-link'
+            isActive ? "app-nav-link active" : "app-nav-link"
           }
         >
           My Library
@@ -31,7 +30,7 @@ function Header() {
         <NavLink
           to="/reading"
           className={({ isActive }) =>
-            isActive ? 'app-nav-link active' : 'app-nav-link'
+            isActive ? "app-nav-link active" : "app-nav-link"
           }
         >
           Reading &amp; TBR
@@ -40,7 +39,7 @@ function Header() {
         <NavLink
           to="/books/new"
           className={({ isActive }) =>
-            isActive ? 'app-nav-link active' : 'app-nav-link'
+            isActive ? "app-nav-link active" : "app-nav-link"
           }
         >
           Add Book
@@ -48,11 +47,7 @@ function Header() {
       </nav>
 
       <div className="app-header-actions">
-        <button
-          type="button"
-          className="app-logout"
-          onClick={handleLogout}
-        >
+        <button type="button" className="app-logout" onClick={handleLogout}>
           Log Out
         </button>
       </div>

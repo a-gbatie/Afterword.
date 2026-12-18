@@ -1,4 +1,3 @@
-
 import { describe, expect, it } from "vitest";
 import { sortBooks } from "./bookSorting";
 
@@ -67,7 +66,7 @@ describe("Bookshelf sorting", () => {
         { id: 2, title: "Colored", spine_color: "#97644D" },
         { id: 3, title: "Invalid", spine_color: "not-a-color" },
       ],
-      "color"
+      "color",
     );
 
     expect(result.map((book) => book.id)).toEqual([2, 3, 1]);

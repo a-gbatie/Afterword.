@@ -11,30 +11,30 @@ from app.routes.ai import ai_bp
 
 
 def create_app(config_overrides=None):
-  app = Flask(__name__)
+    app = Flask(__name__)
 
-  # Load application configuration
-  app.config.from_object(Config)
-  
-  if config_overrides:
-    app.config.update(config_overrides)
+    # Load application configuration
+    app.config.from_object(Config)
 
-  # Connect our extensions to Flask
-  db.init_app(app)
-  migrate.init_app(app, db)
-  jwt.init_app(app)
+    if config_overrides:
+        app.config.update(config_overrides)
 
-  app.register_blueprint(auth_bp)
-  app.register_blueprint(books_bp)
-  app.register_blueprint(sections_bp)
-  app.register_blueprint(ai_bp)
+    # Connect our extensions to Flask
+    db.init_app(app)
+    migrate.init_app(app, db)
+    jwt.init_app(app)
 
-  # Allow requests from our React development server
-  CORS(app, resources={r"/api/*": {'origins': ['http://localhost:5173']}})
+    app.register_blueprint(auth_bp)
+    app.register_blueprint(books_bp)
+    app.register_blueprint(sections_bp)
+    app.register_blueprint(ai_bp)
 
-  # Simple endpoint to confirm our API is running
-  @app.get('/api/health')
-  def health_check():
-    return jsonify({'status': 'ok', 'message': 'Afterword API is running'}), 200
+    # Allow requests from our React development server
+    CORS(app, resources={r"/api/*": {"origins": ["http://localhost:5173"]}})
 
-  return app
+    # Simple endpoint to confirm our API is running
+    @app.get("/api/health")
+    def health_check():
+        return jsonify({"status": "ok", "message": "Afterword API is running"}), 200
+
+    return app

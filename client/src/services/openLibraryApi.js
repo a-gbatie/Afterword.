@@ -1,4 +1,3 @@
-
 const BROAD_GENRES = new Set([
   "educational",
   "education",
@@ -24,14 +23,11 @@ function normalizeBook(book, preferredAuthor = "") {
 
   const matchingAuthor = authors.find(
     (author) =>
-      normalizeSearchText(author) ===
-      normalizeSearchText(preferredAuthor)
+      normalizeSearchText(author) === normalizeSearchText(preferredAuthor),
   );
 
   const subjects = Array.isArray(book.subject)
-    ? book.subject.filter(
-        (subject) => typeof subject === "string"
-      )
+    ? book.subject.filter((subject) => typeof subject === "string")
     : [];
 
   return {
@@ -52,23 +48,17 @@ async function searchBooks(field, value, limit = 20) {
 
   if (!query) return [];
 
-  if (
-    field === "subject" &&
-    BROAD_GENRES.has(normalizeSearchText(query))
-  ) {
+  if (field === "subject" && BROAD_GENRES.has(normalizeSearchText(query))) {
     return [];
   }
 
   const params = new URLSearchParams({
     [field]: query,
-    fields:
-      "key,title,author_name,cover_i,first_publish_year,subject",
+    fields: "key,title,author_name,cover_i,first_publish_year,subject",
     limit: String(Math.min(Math.max(limit, 1), 20)),
   });
 
-  const res = await fetch(
-    `https://openlibrary.org/search.json?${params}`
-  );
+  const res = await fetch(`https://openlibrary.org/search.json?${params}`);
 
   if (!res.ok) {
     throw new Error("Could not load book recommendations.");
@@ -79,12 +69,7 @@ async function searchBooks(field, value, limit = 20) {
   if (!Array.isArray(data.docs)) return [];
 
   const books = data.docs
-    .map((book) =>
-      normalizeBook(
-        book,
-        field === "author" ? query : ""
-      )
-    )
+    .map((book) => normalizeBook(book, field === "author" ? query : ""))
     .filter((book) => {
       if (!book.title || !book.author) return false;
       if (!/^\/works\/OL\d+W$/.test(book.id ?? "")) {
@@ -94,16 +79,14 @@ async function searchBooks(field, value, limit = 20) {
       if (field === "author") {
         return book.authors.some(
           (author) =>
-            normalizeSearchText(author) ===
-            normalizeSearchText(query)
+            normalizeSearchText(author) === normalizeSearchText(query),
         );
       }
 
       if (field === "subject") {
         return book.subjects.some(
           (subject) =>
-            normalizeSearchText(subject) ===
-            normalizeSearchText(query)
+            normalizeSearchText(subject) === normalizeSearchText(query),
         );
       }
 
@@ -121,7 +104,6 @@ export async function searchBooksByGenre(genre) {
   return searchBooks("subject", genre);
 }
 
-
 export async function getBookDetails(workId) {
   const id = String(workId ?? "")
     .replace(/^\/works\//, "")
@@ -131,9 +113,7 @@ export async function getBookDetails(workId) {
     throw new Error("Invalid book identifier.");
   }
 
-  const res = await fetch(
-    `https://openlibrary.org/works/${id}.json`
-  );
+  const res = await fetch(`https://openlibrary.org/works/${id}.json`);
 
   if (!res.ok) {
     if (res.status === 404) {
@@ -153,18 +133,17 @@ export async function getBookDetails(workId) {
         : "";
 
   const coverId = data.covers?.find(
-    (cover) => Number.isInteger(cover) && cover > 0
+    (cover) => Number.isInteger(cover) && cover > 0,
   );
 
   return {
     id,
     title: data.title ?? "Untitled",
-    description:
-      description || "No description is available for this book.",
+    description: description || "No description is available for this book.",
     subjects: Array.isArray(data.subjects)
-      ? data.subjects.filter(
-          (subject) => typeof subject === "string"
-        ).slice(0, 12)
+      ? data.subjects
+          .filter((subject) => typeof subject === "string")
+          .slice(0, 12)
       : [],
     first_publish_date: data.first_publish_date ?? null,
     cover_url: coverId
@@ -173,7 +152,6 @@ export async function getBookDetails(workId) {
     open_library_url: `https://openlibrary.org/works/${id}`,
   };
 }
-
 
 async function getAuthorNames(authors = []) {
   const keys = authors
@@ -184,9 +162,7 @@ async function getAuthorNames(authors = []) {
   const names = await Promise.all(
     keys.map(async (key) => {
       try {
-        const res = await fetch(
-          `https://openlibrary.org${key}.json`
-        );
+        const res = await fetch(`https://openlibrary.org${key}.json`);
 
         if (!res.ok) return null;
 
@@ -195,7 +171,7 @@ async function getAuthorNames(authors = []) {
       } catch {
         return null;
       }
-    })
+    }),
   );
 
   return names.filter(Boolean);
@@ -212,7 +188,7 @@ export async function getDiscoveryDetails(workId) {
     getBookDetails(id),
     fetch(`https://openlibrary.org/works/${id}.json`),
     fetch(`https://openlibrary.org/works/${id}/ratings.json`)
-      .then((res) => res.ok ? res.json() : null)
+      .then((res) => (res.ok ? res.json() : null))
       .catch(() => null),
   ]);
 
@@ -234,7 +210,7 @@ export async function getDiscoveryDetails(workId) {
 
 export async function getTrendingBooks() {
   const res = await fetch(
-    "https://openlibrary.org/trending/daily.json?limit=50"
+    "https://openlibrary.org/trending/daily.json?limit=50",
   );
 
   if (!res.ok) {
@@ -249,10 +225,7 @@ export async function getTrendingBooks() {
 
   return data.works
     .map((work) => {
-      const author =
-        work.author_name?.[0] ??
-        work.authors?.[0]?.name ??
-        "";
+      const author = work.author_name?.[0] ?? work.authors?.[0]?.name ?? "";
 
       const coverId = work.cover_i;
 
@@ -269,9 +242,7 @@ export async function getTrendingBooks() {
     })
     .filter(
       (book) =>
-        /^\/works\/OL\d+W$/.test(book.id ?? "") &&
-        book.title &&
-        book.author
+        /^\/works\/OL\d+W$/.test(book.id ?? "") && book.title && book.author,
     );
 }
 
@@ -295,9 +266,7 @@ export async function findRecommendedBook(title, author) {
     limit: "15",
   });
 
-  const res = await fetch(
-    `https://openlibrary.org/search.json?${params}`
-  );
+  const res = await fetch(`https://openlibrary.org/search.json?${params}`);
 
   if (!res.ok) {
     throw new Error("Book catalog search failed.");
@@ -310,8 +279,8 @@ export async function findRecommendedBook(title, author) {
       /^\/works\/OL\d+W$/.test(book.key ?? "") &&
       normalize(book.title) === normalize(title) &&
       (book.author_name ?? []).some(
-        (name) => normalize(name) === normalize(author)
-      )
+        (name) => normalize(name) === normalize(author),
+      ),
   );
 
   if (!matchingBook) return null;

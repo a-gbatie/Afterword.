@@ -1,10 +1,6 @@
-
 import { describe, expect, it } from "vitest";
 
-import {
-  getReadingPreferences,
-  filterExistingBooks,
-} from "./recommendations";
+import { getReadingPreferences, filterExistingBooks } from "./recommendations";
 
 describe("Reading preferences", () => {
   it("weights finished books more heavily than TBR books", () => {

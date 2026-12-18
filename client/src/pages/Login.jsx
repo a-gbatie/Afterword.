@@ -46,9 +46,7 @@ function Login() {
     <AuthLayout>
       <section className="auth-form-section">
         <h2>Welcome Back</h2>
-        <p className="auth-description">
-          Log in to your Afterword account.
-        </p>
+        <p className="auth-description">Log in to your Afterword account.</p>
 
         <form onSubmit={handleSubmit} className="auth-form">
           <label htmlFor="email">Email Address</label>
@@ -85,7 +83,7 @@ function Login() {
         </form>
 
         <p className="auth-footer">
-          Don't have an account?{' '} <Link to="/register">Create one</Link>
+          Don't have an account? <Link to="/register">Create one</Link>
         </p>
       </section>
     </AuthLayout>

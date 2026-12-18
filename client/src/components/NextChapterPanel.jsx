@@ -3,14 +3,21 @@ import { useState } from "react";
 import RecommendationSidebar from "./RecommendationSidebar";
 import AiRecommendationPanel from "./AiRecommendationPanel";
 
-import "../styles/next-chapter.css"
+import "../styles/next-chapter.css";
 
 function NextChapterPanel({ books = [] }) {
   const [activeTab, setActiveTab] = useState("discover");
 
   return (
-    <section className="next-chapter-panel" aria-label="Personalized Book Discovery">
-      <div className="next-chapter-tabs" role="group" aria-label="Recommendation mode">
+    <section
+      className="next-chapter-panel"
+      aria-label="Personalized Book Discovery"
+    >
+      <div
+        className="next-chapter-tabs"
+        role="group"
+        aria-label="Recommendation mode"
+      >
         <button
           type="button"
           className={activeTab === "discover" ? "active" : ""}

@@ -1,4 +1,3 @@
-
 import json
 from types import SimpleNamespace
 
@@ -100,9 +99,7 @@ def test_ai_requires_configuration(client, monkeypatch):
     assert "error" in response.get_json()
 
 
-def test_ai_returns_structured_recommendations(
-    client, monkeypatch
-):
+def test_ai_returns_structured_recommendations(client, monkeypatch):
     monkeypatch.setenv("OPENAI_API_KEY", "test-key-only")
 
     captured = {}
@@ -112,18 +109,19 @@ def test_ai_returns_structured_recommendations(
             captured.update(kwargs)
 
             return SimpleNamespace(
-                output_text=json.dumps({
-                    "books": [
-                        {
-                            "title": "Rebecca",
-                            "author": "Daphne du Maurier",
-                            "reason": (
-                                "Its atmosphere and mystery "
-                                "may appeal to you."
-                            ),
-                        }
-                    ]
-                })
+                output_text=json.dumps(
+                    {
+                        "books": [
+                            {
+                                "title": "Rebecca",
+                                "author": "Daphne du Maurier",
+                                "reason": (
+                                    "Its atmosphere and mystery " "may appeal to you."
+                                ),
+                            }
+                        ]
+                    }
+                )
             )
 
     class FakeOpenAI:
@@ -189,9 +187,7 @@ def test_ai_handles_provider_failure(client, monkeypatch):
     assert response.status_code == 502
     assert "error" in response.get_json()
 
-    assert "Simulated provider failure" not in response.get_data(
-        as_text=True
-    )
+    assert "Simulated provider failure" not in response.get_data(as_text=True)
 
 
 def create_test_book(client, headers, title):
@@ -241,15 +237,17 @@ def mock_ai_success(monkeypatch, captured):
             captured.update(kwargs)
 
             return SimpleNamespace(
-                output_text=json.dumps({
-                    "books": [
-                        {
-                            "title": "A Test Recommendation",
-                            "author": "Example Author",
-                            "reason": "Matches your reading interests.",
-                        }
-                    ]
-                })
+                output_text=json.dumps(
+                    {
+                        "books": [
+                            {
+                                "title": "A Test Recommendation",
+                                "author": "Example Author",
+                                "reason": "Matches your reading interests.",
+                            }
+                        ]
+                    }
+                )
             )
 
     class FakeOpenAI:
@@ -261,9 +259,7 @@ def mock_ai_success(monkeypatch, captured):
     monkeypatch.setattr(ai_module, "OpenAI", FakeOpenAI)
 
 
-def test_ai_accepts_sections_from_multiple_owned_books(
-    client, monkeypatch
-):
+def test_ai_accepts_sections_from_multiple_owned_books(client, monkeypatch):
     headers = auth_headers(client)
 
     first_book = create_test_book(client, headers, "First Book")
@@ -310,21 +306,13 @@ def test_ai_accepts_sections_from_multiple_owned_books(
 
     # All five explicitly selected sections were shared.
     for index in range(3):
-        assert (
-            f"Private reflection from book one: {index}"
-            in captured["input"]
-        )
+        assert f"Private reflection from book one: {index}" in captured["input"]
 
     for index in range(2):
-        assert (
-            f"Private reflection from book two: {index}"
-            in captured["input"]
-        )
+        assert f"Private reflection from book two: {index}" in captured["input"]
 
 
-def test_ai_rejects_another_users_journal_section(
-    client, monkeypatch
-):
+def test_ai_rejects_another_users_journal_section(client, monkeypatch):
     owner_headers = auth_headers(client)
 
     book_id = create_test_book(
@@ -363,9 +351,7 @@ def test_ai_rejects_another_users_journal_section(
     assert login_response.status_code == 200
 
     other_headers = {
-        "Authorization": (
-            f"Bearer {login_response.get_json()['access_token']}"
-        )
+        "Authorization": (f"Bearer {login_response.get_json()['access_token']}")
     }
 
     captured = {}
@@ -388,9 +374,7 @@ def test_ai_rejects_another_users_journal_section(
 def test_ai_shares_only_selected_sections(client, monkeypatch):
     headers = auth_headers(client)
 
-    book_id = create_test_book(
-        client, headers, "Journal Privacy Test"
-    )
+    book_id = create_test_book(client, headers, "Journal Privacy Test")
 
     selected_id = create_test_section(
         client,
@@ -422,12 +406,6 @@ def test_ai_shares_only_selected_sections(client, monkeypatch):
 
     assert response.status_code == 200
 
-    assert (
-        "I enjoyed the surprising ending."
-        in captured["input"]
-    )
+    assert "I enjoyed the surprising ending." in captured["input"]
 
-    assert (
-        "THIS MUST NEVER BE SENT TO AI."
-        not in captured["input"]
-    )
+    assert "THIS MUST NEVER BE SENT TO AI." not in captured["input"]

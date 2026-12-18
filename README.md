@@ -88,8 +88,6 @@ Readers can move books from To Be Read to Currently Reading.
 
 When finishing a book, a completion form collects the required rating and date before updating its status.
 
-The interface also includes a reading-corner preview displaying books currently being read.
-
 ### Interactive Virtual Bookshelf
 
 Finished books appear on a personalized virtual bookshelf.
@@ -221,54 +219,88 @@ Readers can then add a discovered book to their To Be Read or Currently Reading 
 
 ```text
 Afterword/
-├── client/
+├── client/                         
 │   ├── public/
 │   ├── src/
-│   │   ├── assets/
+│   │   ├── assets/                 
 │   │   ├── components/
-│   │   │   ├── AppHeader.jsx
-│   │   │   ├── AppFooter.jsx
+│   │   │   ├── AiRecommendationPanel.jsx
 │   │   │   ├── AuthLayout.jsx
 │   │   │   ├── BookFormFields.jsx
 │   │   │   ├── FinishedBookshelf.jsx
+│   │   │   ├── Header.jsx
+│   │   │   ├── Footer.jsx
 │   │   │   ├── Layout.jsx
+│   │   │   ├── NextChapterPanel.jsx
 │   │   │   ├── ProtectedRoute.jsx
-│   │   │   └── ReadingRoom.jsx
-│   │   ├── contexts/
+│   │   │   ├── ReadingRoom.jsx
+│   │   │   └── RecommendationSidebar.jsx
+│   │   ├── contexts/               
 │   │   ├── hooks/
+│   │   │   └── useAuth.js
 │   │   ├── pages/
-│   │   │   ├── Register.jsx
-│   │   │   ├── Login.jsx
-│   │   │   ├── Library.jsx
-│   │   │   ├── Reading.jsx
 │   │   │   ├── AddBook.jsx
+│   │   │   ├── BookDetails.jsx
+│   │   │   ├── BookJournal.jsx
 │   │   │   ├── EditBook.jsx
-│   │   │   └── BookJournal.jsx
+│   │   │   ├── Library.jsx
+│   │   │   ├── Login.jsx
+│   │   │   ├── Reading.jsx
+│   │   │   └── Register.jsx
 │   │   ├── services/
-│   │   │   └── api.js
+│   │   │   ├── api.js
+│   │   │   ├── openLibraryApi.js
+│   │   │   └── recommendationPreferences.js
 │   │   ├── styles/
-│   │   └── App.jsx
+│   │   │   ├── ai-recommendations.css
+│   │   │   ├── app-layout.css
+│   │   │   ├── auth.css
+│   │   │   ├── book-details.css
+│   │   │   ├── book-form.css
+│   │   │   ├── bookshelf.css
+│   │   │   ├── library.css
+│   │   │   ├── next-chapter.css
+│   │   │   ├── reading-room.css
+│   │   │   ├── reading.css
+│   │   │   └── recommendations.css
+│   │   ├── utils/
+│   │   │   ├── bookSorting.js
+│   │   │   ├── bookSorting.test.js
+│   │   │   ├── recommendations.js
+│   │   │   └── recommendations.test.js
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── index.html
 │   ├── package.json
+│   ├── package-lock.json
 │   └── vite.config.js
-├── server/
+│
+├── server/                         
 │   ├── app/
 │   │   ├── models/
 │   │   │   ├── user.py
 │   │   │   ├── book.py
 │   │   │   └── section.py
 │   │   ├── routes/
+│   │   │   ├── ai.py
 │   │   │   ├── auth.py
 │   │   │   ├── books.py
 │   │   │   └── sections.py
-│   │   ├── schemas/
+│   │   ├── schemas/                
+│   │   ├── __init__.py             
 │   │   ├── config.py
-│   │   ├── extensions.py
-│   │   └── __init__.py
-│   ├── migrations/
+│   │   └── extensions.py
+│   ├── migrations/                 
+│   │   └── versions/
 │   ├── tests/
+│   │   ├── conftest.py
+│   │   ├── test_ai.py
+│   │   ├── test_books.py
+│   │   └── test_sections.py
 │   ├── .env.example
 │   ├── Pipfile
 │   └── Pipfile.lock
+│
 ├── .gitignore
 └── README.md
 ```
@@ -519,6 +551,20 @@ The default page size is 10, with a maximum of 50 books per request.
 
 Journal endpoints require authentication and verify that the current user owns the associated book.
 
+### AI Recommendations
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/ai/recommendations` | Generate personalized book recommendations |
+
+This endpoint requires JWT authentication.
+
+Requests include a prompt and may optionally include up to five journal section IDs from books owned by the authenticated user.
+
+The backend validates ownership before including selected journal content in the AI request.
+
+Unselected journal sections are never included.
+
 ### Authorization Header
 
 Protected API requests use:
@@ -644,9 +690,10 @@ The test suite covers:
 - Pagination.
 - Finished-book validation.
 
-### Screenshot of Completed Tests
+### Screenshot of Automated Tests
 
-![All 40 Automated Tests Passing](40-Tests-Passing.png)
+![40 Backend Tests Passing](../Afterword./client/src/assets/40-Tests-Passing.png)
+![12 Frontend Tests Passing](../Afterword./client/src/assets/12-Tests-Passing.png)
 
 ### Run Frontend Tests
 
@@ -691,7 +738,7 @@ The reader enters book details, selects a reading status, adds an optional cover
 
 Books can be moved from To Be Read to Currently Reading.
 
-Currently Reading books appear in the Reading & TBR interface and its reading-corner preview.
+Currently Reading books appear in the Reading & TBR interface.
 
 ### 4. Write in the Journal
 
@@ -726,9 +773,7 @@ Develop a more detailed, customizable virtual reading room with:
 
 ### AI-Powered Features
 
-- AI-assisted book-spine generation based on cover imagery.
-- Personalized reading recommendations.
-- Optional reflection and journal assistance.
+- AI-assisted book-spine generation based on cover imagery
 
 ### Immersive Reading Room
 

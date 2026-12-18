@@ -1,11 +1,7 @@
-
 const normalize = (value) =>
-  typeof value === "string"
-    ? value.trim().toLowerCase()
-    : "";
+  typeof value === "string" ? value.trim().toLowerCase() : "";
 
-const compareText = (a, b) =>
-  normalize(a).localeCompare(normalize(b));
+const compareText = (a, b) => normalize(a).localeCompare(normalize(b));
 
 function getColorHue(hex) {
   if (typeof hex !== "string") return 999;
@@ -42,31 +38,21 @@ export function sortBooks(books = [], sortBy = "title") {
   return [...books].sort((a, b) => {
     switch (sortBy) {
       case "author":
-        return (
-          compareText(a.author, b.author) ||
-          compareText(a.title, b.title)
-        );
+        return compareText(a.author, b.author) || compareText(a.title, b.title);
 
       case "date_finished": {
         const aDate = a.date_finished ?? "";
         const bDate = b.date_finished ?? "";
 
-        return (
-          bDate.localeCompare(aDate) ||
-          compareText(a.title, b.title)
-        );
+        return bDate.localeCompare(aDate) || compareText(a.title, b.title);
       }
 
       case "genre":
-        return (
-          compareText(a.genre, b.genre) ||
-          compareText(a.title, b.title)
-        );
+        return compareText(a.genre, b.genre) || compareText(a.title, b.title);
 
       case "color":
         return (
-          getColorHue(a.spine_color) -
-            getColorHue(b.spine_color) ||
+          getColorHue(a.spine_color) - getColorHue(b.spine_color) ||
           compareText(a.title, b.title)
         );
 

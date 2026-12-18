@@ -9,7 +9,7 @@ import "../styles/reading-room.css";
 
 function ReadingRoom({ books }) {
   const [sortBy, setSortBy] = useState(
-    () => localStorage.getItem("afterword-bookshelf-sort") || "title"
+    () => localStorage.getItem("afterword-bookshelf-sort") || "title",
   );
 
   const finishedBooks = books.filter(
@@ -19,11 +19,11 @@ function ReadingRoom({ books }) {
   const sortedBooks = useMemo(() => sortBooks(books, sortBy), [books, sortBy]);
 
   function handleSortChange(e) {
-  const selectedSort = e.target.value;
+    const selectedSort = e.target.value;
 
-  setSortBy(selectedSort);
-  localStorage.setItem("afterword-bookshelf-sort", selectedSort);
-}
+    setSortBy(selectedSort);
+    localStorage.setItem("afterword-bookshelf-sort", selectedSort);
+  }
 
   return (
     <section className="reading-room" aria-label="My Reading Room">

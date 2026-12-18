@@ -1,4 +1,3 @@
-
 /**
  * Normalize text so matching is case-insensitive
  * and ignores extra spaces.
@@ -34,17 +33,11 @@ export function getReadingPreferences(books = []) {
     const genre = normalizeText(book.genre);
 
     if (author) {
-      authorScores.set(
-        author,
-        (authorScores.get(author) ?? 0) + weight
-      );
+      authorScores.set(author, (authorScores.get(author) ?? 0) + weight);
     }
 
     if (genre) {
-      genreScores.set(
-        genre,
-        (genreScores.get(genre) ?? 0) + weight
-      );
+      genreScores.set(genre, (genreScores.get(genre) ?? 0) + weight);
     }
   }
 
@@ -69,7 +62,7 @@ export function filterExistingBooks(candidates = [], libraryBooks = []) {
   const existingBooks = new Set(
     libraryBooks.map((book) => {
       return `${normalizeText(book.title)}|${normalizeText(book.author)}`;
-    })
+    }),
   );
 
   const seenCandidates = new Set();

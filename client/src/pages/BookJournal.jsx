@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 
 import {
   getBook,
@@ -8,23 +8,23 @@ import {
   updateSection,
   deleteSection,
   reorderSections,
-} from '../services/api';
+} from "../services/api";
 
-import '../styles/journal.css';
+import "../styles/journal.css";
 
 function BookJournal() {
   const { bookId } = useParams();
 
   const [book, setBook] = useState(null);
   const [sections, setSections] = useState([]);
-  const [title, setTitle] = useState('');
-  const [body, setBody] = useState('');
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState('');
+  const [error, setError] = useState("");
   const [editingId, setEditingId] = useState(null);
-  const [editTitle, setEditTitle] = useState('');
-  const [editBody, setEditBody] = useState('');
+  const [editTitle, setEditTitle] = useState("");
+  const [editBody, setEditBody] = useState("");
   const [updating, setUpdating] = useState(false);
   const [reordering, setReordering] = useState(false);
 
@@ -60,12 +60,12 @@ function BookJournal() {
     e.preventDefault();
 
     if (!title.trim()) {
-      setError('Please enter a section title.');
+      setError("Please enter a section title.");
       return;
     }
 
     setSaving(true);
-    setError('');
+    setError("");
 
     try {
       const newSection = await createSection(bookId, {
@@ -74,8 +74,8 @@ function BookJournal() {
       });
 
       setSections((previous) => [...previous, newSection]);
-      setTitle('');
-      setBody('');
+      setTitle("");
+      setBody("");
     } catch (err) {
       setError(err.message);
     } finally {
@@ -87,23 +87,23 @@ function BookJournal() {
     setEditingId(section.id);
     setEditTitle(section.title);
     setEditBody(section.body);
-    setError('');
+    setError("");
   }
 
   function cancelEditing() {
     setEditingId(null);
-    setEditTitle('');
-    setEditBody('');
+    setEditTitle("");
+    setEditBody("");
   }
 
   async function handleSaveSection(sectionId) {
     if (!editTitle.trim()) {
-      setError('Section title cannot be blank.');
+      setError("Section title cannot be blank.");
       return;
     }
 
     setUpdating(true);
-    setError('');
+    setError("");
 
     try {
       const updated = await updateSection(bookId, sectionId, {
@@ -132,7 +132,7 @@ function BookJournal() {
 
     if (!confirmed) return;
 
-    setError('');
+    setError("");
 
     try {
       await deleteSection(bookId, section.id);
@@ -164,7 +164,7 @@ function BookJournal() {
     ];
 
     setReordering(true);
-    setError('');
+    setError("");
 
     try {
       const savedSections = await reorderSections(
@@ -182,48 +182,48 @@ function BookJournal() {
 
   if (loading) {
     return (
-      <main className='journal-page'>
-        <p role='status'>Loading journal...</p>
+      <main className="journal-page">
+        <p role="status">Loading journal...</p>
       </main>
     );
   }
 
   if (!book) {
     return (
-      <main className='journal-page'>
-        <p role='alert'>{error || 'Book not found.'}</p>
-        <Link to='/library'>← Back to Library</Link>
+      <main className="journal-page">
+        <p role="alert">{error || "Book not found."}</p>
+        <Link to="/library">← Back to Library</Link>
       </main>
     );
   }
 
   return (
-    <main className='journal-page'>
-      <div className='journal-layout'>
+    <main className="journal-page">
+      <div className="journal-layout">
         {/* LEFT: BOOK DETAILS */}
-        <aside className='journal-sidebar'>
-          <Link className='journal-back' to='/library'>
+        <aside className="journal-sidebar">
+          <Link className="journal-back" to="/library">
             ← Back to Library
           </Link>
 
-          <div className='journal-cover'>
+          <div className="journal-cover">
             {book.cover_url ? (
               <img src={book.cover_url} alt={`Cover of ${book.title}`} />
             ) : (
               <div
-                className='journal-cover-placeholder'
-                style={{ backgroundColor: book.spine_color || '#97644D' }}
+                className="journal-cover-placeholder"
+                style={{ backgroundColor: book.spine_color || "#97644D" }}
               >
                 <span>{book.title}</span>
               </div>
             )}
           </div>
 
-          <p className='journal-eyebrow'>YOUR BOOK</p>
+          <p className="journal-eyebrow">YOUR BOOK</p>
           <h1>{book.title}</h1>
-          <p className='journal-author'>{book.author || 'Unknown author'}</p>
+          <p className="journal-author">{book.author || "Unknown author"}</p>
 
-          <dl className='journal-metadata'>
+          <dl className="journal-metadata">
             <div>
               <dt>Reading Status</dt>
               <dd>{book.reading_status}</dd>
@@ -231,12 +231,12 @@ function BookJournal() {
 
             <div>
               <dt>Genre</dt>
-              <dd>{book.genre || 'Not specified'}</dd>
+              <dd>{book.genre || "Not specified"}</dd>
             </div>
 
             <div>
               <dt>Rating</dt>
-              <dd>{book.rating ? `${book.rating} / 5` : 'Not rated'}</dd>
+              <dd>{book.rating ? `${book.rating} / 5` : "Not rated"}</dd>
             </div>
 
             {book.date_finished && (
@@ -247,39 +247,39 @@ function BookJournal() {
             )}
           </dl>
 
-          <Link className='journal-edit-book' to={`/books/${book.id}/edit`}>
+          <Link className="journal-edit-book" to={`/books/${book.id}/edit`}>
             Edit Book Details
           </Link>
         </aside>
 
         {/* RIGHT: WRITING AREA */}
-        <div className='journal-content'>
-          <header className='journal-heading'>
+        <div className="journal-content">
+          <header className="journal-heading">
             <div>
               <h2>My Book Journal</h2>
               <p>A private place for your thoughts.</p>
             </div>
 
-            <span className='journal-private'>PRIVATE JOURNAL</span>
+            <span className="journal-private">PRIVATE JOURNAL</span>
           </header>
 
           {error && (
-            <p className='journal-error' role='alert'>
+            <p className="journal-error" role="alert">
               {error}
             </p>
           )}
 
-          <section className='journal-sections' aria-label='Journal sections'>
+          <section className="journal-sections" aria-label="Journal sections">
             {sections.length === 0 && (
-              <p className='journal-empty'>
+              <p className="journal-empty">
                 Your journal is waiting for its first reflection.
               </p>
             )}
 
             {sections.map((section, index) => (
-              <article key={section.id} className='journal-section'>
+              <article key={section.id} className="journal-section">
                 {editingId === section.id ? (
-                  <div className='journal-edit-form'>
+                  <div className="journal-edit-form">
                     <label htmlFor={`edit-title-${section.id}`}>
                       Section Title
                     </label>
@@ -300,18 +300,18 @@ function BookJournal() {
                       onChange={(e) => setEditBody(e.target.value)}
                     />
 
-                    <div className='journal-section-actions'>
+                    <div className="journal-section-actions">
                       <button
-                        type='button'
+                        type="button"
                         onClick={() => handleSaveSection(section.id)}
                         disabled={updating}
                       >
-                        {updating ? 'Saving...' : 'Save Changes'}
+                        {updating ? "Saving..." : "Save Changes"}
                       </button>
 
                       <button
-                        type='button'
-                        className='journal-secondary-button'
+                        type="button"
+                        className="journal-secondary-button"
                         onClick={cancelEditing}
                         disabled={updating}
                       >
@@ -321,12 +321,12 @@ function BookJournal() {
                   </div>
                 ) : (
                   <>
-                    <div className='journal-section-header'>
+                    <div className="journal-section-header">
                       <h3>{section.title}</h3>
 
-                      <div className='journal-section-actions'>
+                      <div className="journal-section-actions">
                         <button
-                          type='button'
+                          type="button"
                           onClick={() => handleMoveSection(index, -1)}
                           disabled={reordering || index === 0}
                           aria-label={`Move ${section.title} up`}
@@ -335,7 +335,7 @@ function BookJournal() {
                         </button>
 
                         <button
-                          type='button'
+                          type="button"
                           onClick={() => handleMoveSection(index, 1)}
                           disabled={reordering || index === sections.length - 1}
                           aria-label={`Move ${section.title} down`}
@@ -344,14 +344,14 @@ function BookJournal() {
                         </button>
 
                         <button
-                          type='button'
+                          type="button"
                           onClick={() => startEditing(section)}
                         >
                           Edit
                         </button>
 
                         <button
-                          type='button'
+                          type="button"
                           onClick={() => handleDeleteSection(section)}
                         >
                           Delete
@@ -359,8 +359,8 @@ function BookJournal() {
                       </div>
                     </div>
 
-                    <p className='journal-section-body'>
-                      {section.body || 'No reflections yet.'}
+                    <p className="journal-section-body">
+                      {section.body || "No reflections yet."}
                     </p>
                   </>
                 )}
@@ -368,36 +368,36 @@ function BookJournal() {
             ))}
           </section>
 
-          <section className='journal-add-section'>
+          <section className="journal-add-section">
             <h3>Add a Journal Section</h3>
 
             <form onSubmit={handleAddSection}>
-              <label htmlFor='section-title'>Section Title</label>
+              <label htmlFor="section-title">Section Title</label>
               <input
-                id='section-title'
+                id="section-title"
                 value={title}
                 onChange={(e) => setTitle(e.target.value)}
                 maxLength={100}
-                placeholder='e.g. Favorite Quotes'
+                placeholder="e.g. Favorite Quotes"
                 required
               />
 
-              <label htmlFor='section-body'>Your Reflections</label>
+              <label htmlFor="section-body">Your Reflections</label>
               <textarea
-                id='section-body'
+                id="section-body"
                 rows={5}
                 value={body}
                 onChange={(e) => setBody(e.target.value)}
-                placeholder='Write freely...'
+                placeholder="Write freely..."
               />
 
-              <button type='submit' disabled={saving}>
-                {saving ? 'Saving...' : '+ Add Section'}
+              <button type="submit" disabled={saving}>
+                {saving ? "Saving..." : "+ Add Section"}
               </button>
             </form>
           </section>
 
-          <p className='journal-privacy-note'>
+          <p className="journal-privacy-note">
             Your writing is only visible to you.
           </p>
         </div>

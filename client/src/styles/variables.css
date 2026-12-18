@@ -8,8 +8,8 @@
   --color-white: #ffffff;
 
   /* Typography */
-  --font-heading: 'Cormorant Garamond', Georgia, serif;
-  --font-body: 'Inter', Arial, sans-serif;
+  --font-heading: "Cormorant Garamond", Georgia, serif;
+  --font-body: "Inter", Arial, sans-serif;
 
   /* Layout */
   --radius-sm: 8px;
