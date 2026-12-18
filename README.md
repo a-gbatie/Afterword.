@@ -692,7 +692,7 @@ The test suite covers:
 
 ### Screenshot of Automated Tests
 
-![40 Backend Tests Passing](../Afterword./client/src/assets/40-Tests-Passing.png)
+![40 Backend Tests Passing](../assets/40-Tests-Passing.png)
 ![12 Frontend Tests Passing](../Afterword./client/src/assets/12-Tests-Passing.png)
 
 ### Run Frontend Tests
