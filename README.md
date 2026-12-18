@@ -115,6 +115,62 @@ Pagination responses include the current page, page size, total number of record
 
 The frontend can retrieve multiple pages to ensure books aren't omitted from the library and reading-status views.
 
+### Book Discovery
+
+Afterword integrates with Open Library to help readers discover books.
+
+**General Discover**
+
+- Browse trending books without enabling personalization.
+- Refresh suggestions to discover additional titles.
+- View covers, authors, and book details.
+
+**Personalized Discover**
+
+- Receive recommendations informed by saved authors and genres.
+- Exclude books already in the user's library.
+- Dismiss unwanted suggestions.
+- Optionally explain why a recommendation is not a good match.
+- Temporarily pause suggestions from particular authors or genres.
+
+Readers can turn metadata-based personalization on or off.
+
+### Ask Afterword — AI Recommendations
+
+Ask Afterword allows readers to request more specific book recommendations using OpenAI.
+
+Readers can describe what they want to read next, such as:
+
+> Recommend a psychological thriller with an ending I won't see coming.
+
+The assistant considers the request and the reader's saved reading history to produce recommendations with personalized explanations.
+
+**Optional Journal Sharing**
+
+For deeper personalization, readers may choose to share selected journal sections.
+
+- Journal sharing is optional.
+- Readers explicitly select which sections to include.
+- Up to five sections can be selected across multiple books.
+- Unselected journal reflections are not included.
+- The backend verifies ownership of every selected section.
+- AI requests occur only when the reader submits them.
+
+AI-generated suggestions are checked against Open Library before verified Book Details links are provided.
+
+### Book Details
+
+Selecting a recommendation opens a dedicated book details page featuring available catalog information, including:
+
+- Book cover
+- Title and author
+- Description
+- Publication information
+- Subjects
+- Community ratings, when available
+
+Readers can then add a discovered book to their To Be Read or Currently Reading list using the existing Add Book form.
+
 ## Tech Stack
 
 ### Frontend
@@ -145,6 +201,11 @@ The frontend can retrieve multiple pages to ensure books aren't omitted from the
 
 - PostgreSQL
 - SQLite for isolated automated tests
+
+### External Services
+
+- Open Library API — book search, discovery, covers, and metadata
+- OpenAI API — personalized book recommendations
 
 ### Development Tools
 
@@ -267,6 +328,8 @@ Configure the following variables:
 ```dotenv
 DATABASE_URL=postgresql+psycopg:///afterword_db
 JWT_SECRET_KEY=replace-with-a-long-random-secret
+OPENAI_API_KEY=replace-with-your-api-key
+OPENAI_MODEL=your-supported-model-id
 ```
 
 ### DATABASE_URL
@@ -583,13 +646,14 @@ The test suite covers:
 
 ### Screenshot of Completed Tests
 
-![All 23 Automated Tests Passing](image.png)
+![All 40 Automated Tests Passing](40-Tests-Passing.png)
 
-### Frontend Checks
+### Run Frontend Tests
 
 From `client/`:
 
 ```bash
+npm run test
 npm run lint
 npm run build
 ```
@@ -658,16 +722,7 @@ Clicking a spine reopens its journal.
 
 ## Future Enhancements
 
-Afterword's current focus is a functional, desktop-first private reading journal.
-
-Planned enhancements include:
-
-### Reading Room Customization
-
-- Additional reading-room presets.
-- Furniture and decorative asset selection.
-- Personalized room arrangements.
-- Enhanced room visuals and interactions.
+Develop a more detailed, customizable virtual reading room with:
 
 ### AI-Powered Features
 
@@ -675,15 +730,34 @@ Planned enhancements include:
 - Personalized reading recommendations.
 - Optional reflection and journal assistance.
 
-AI integration is an optional enhancement for the current Project 2 assignment.
+### Immersive Reading Room
 
-### Additional Improvements
+- Furniture and decorative elements
+- Plants, artwork, and reading accessories
+- Room themes and visual customization
+- More advanced bookshelf layouts
 
-- Book discovery through an external book API.
-- More advanced filtering and sorting.
-- Improved bookshelf interactions.
-- Mobile and tablet layouts.
-- Additional accessibility refinements.
+### Advanced Bookshelf Customization
+
+- Drag-and-drop book placement
+- Flexible horizontal stacks
+- More natural leaning arrangements
+- Decorative objects and customizable shelving
+
+### Enhanced AI Personalization
+
+- More context-aware reading recommendations
+- More nuanced interpretation of reader feedback
+- Additional preference controls
+- Improved book matching and recommendation accuracy
+- Persistent recommendation preferences across devices
+
+### Additional Features
+
+- Expanded reading statistics
+- More detailed progress tracking
+- Additional discovery filters
+- Improved accessibility and responsive layouts
 
 ## Design Philosophy
 
