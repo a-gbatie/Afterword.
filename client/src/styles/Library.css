@@ -1,8 +1,3 @@
-
-/* =========================================
-   LIBRARY
-   ========================================= */
-
 .library-page {
   display: flex;
   flex-direction: column;
@@ -14,8 +9,6 @@
   background: var(--color-paper);
   color: var(--color-ink);
 }
-
-/* Loading and error states */
 
 .library-page > [role='status'],
 .library-page > [role='alert'] {

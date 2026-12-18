@@ -174,7 +174,7 @@ function FinishedBookshelf({ books = [] }) {
         JSON.stringify(updated)
       );
     } catch {
-      // Placeholder
+      console.warn("Failed to cache user data to localStorage.")
     }
   }
 

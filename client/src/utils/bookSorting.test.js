@@ -57,7 +57,6 @@ describe("Bookshelf sorting", () => {
   it("sorts books by spine color hue", () => {
     const result = sortBooks(books, "color");
 
-    // Terracotta → sage → blue
     expect(result.map((book) => book.id)).toEqual([1, 2, 3]);
   });
 

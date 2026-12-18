@@ -209,8 +209,6 @@
   transform-origin: bottom center;
 }
 
-/* Restore the original gentle lift on hover */
-
 .bookshelf-book--upright:hover {
   transform: translateY(-10px);
 }

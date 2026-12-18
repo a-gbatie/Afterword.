@@ -52,7 +52,6 @@ async function searchBooks(field, value, limit = 20) {
 
   if (!query) return [];
 
-  // Broad categories often produce unrelated suggestions.
   if (
     field === "subject" &&
     BROAD_GENRES.has(normalizeSearchText(query))
@@ -128,7 +127,6 @@ export async function getBookDetails(workId) {
     .replace(/^\/works\//, "")
     .trim();
 
-  // Ensure the ID is an Open Library Work ID.
   if (!/^OL\d+W$/.test(id)) {
     throw new Error("Invalid book identifier.");
   }

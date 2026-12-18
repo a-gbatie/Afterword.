@@ -14,8 +14,6 @@
   align-items: start;
 }
 
-/* BOOK SIDEBAR */
-
 .journal-sidebar {
   position: sticky;
   top: 32px;
@@ -91,8 +89,6 @@
   margin: 7px 0 0;
   text-transform: capitalize;
 }
-
-/* WRITING AREA */
 
 .journal-content {
   padding: 36px;
@@ -172,8 +168,6 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
-
-/* WRITING FORMS */
 
 .journal-add-section {
   padding-top: 36px;

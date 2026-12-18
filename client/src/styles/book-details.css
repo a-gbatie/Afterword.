@@ -300,8 +300,6 @@
   pointer-events: none;
 }
 
-/* Dialog actions */
-
 .discovery-dialog-actions {
   display: flex;
   align-items: center;

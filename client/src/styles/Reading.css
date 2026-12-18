@@ -203,8 +203,6 @@
   color: #a12d2d;
 }
 
-/* Delete book action */
-
 .reading-book-actions button.reading-delete-button {
   background-color: #fff7f5;
   color: #a12d2d;
@@ -220,10 +218,6 @@
   outline: 2px solid #a12d2d;
   outline-offset: 3px;
 }
-
-/* =========================================
-   FINISH BOOK DIALOG
-   ========================================= */
 
 .finish-overlay {
   position: fixed;
@@ -280,8 +274,6 @@
   color: var(--color-ink);
   font: inherit;
 }
-
-/* Custom dropdown arrow */
 
 .finish-dialog select {
   appearance: none;
